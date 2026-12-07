@@ -1,0 +1,624 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Nastavení střídače",
+        "description": "Nastavte typ střídače a síťové napětí.",
+        "data": {
+          "inverter_type": "Typ střídače",
+          "grid_voltage": "Síťové napětí (V)"
+        },
+        "data_description": {
+          "inverter_type": "Vyberte 'Hybrid', pokud je k vašemu střídači připojena baterie.",
+          "grid_voltage": "Vaše místní síťové napětí (typicky 230 V v Evropě, 120 V v Severní Americe)."
+        }
+      },
+      "sensors": {
+        "title": "Mapování senzorů",
+        "description": "Namapujte své senzory z Home Assistant do PV Excess Control. Musíte zadat buď senzor přetoku do sítě, nebo kombinovaný senzor odběru/přetoku.",
+        "data": {
+          "pv_power": "Senzor výkonu výroby FVE",
+          "grid_export": "Senzor výkonu přetoku do sítě",
+          "import_export_power": "Kombinovaný senzor výkonu odběru/přetoku",
+          "load_power": "Senzor výkonu zátěže",
+          "battery_soc": "Senzor stavu nabití baterie (SoC)",
+          "battery_power": "Kombinovaný senzor výkonu baterie",
+          "battery_charge_power": "Senzor nabíjecího výkonu baterie",
+          "battery_discharge_power": "Senzor vybíjecího výkonu baterie",
+          "battery_capacity": "Kapacita baterie (kWh)"
+        },
+        "data_description": {
+          "pv_power": "Senzor hlásící vaši aktuální výrobu FVE (W nebo kW — automaticky převedeno).",
+          "grid_export": "Senzor hlásící výkon dodávaný do sítě (W nebo kW — automaticky převedeno).",
+          "import_export_power": "Kombinovaný senzor, kde kladná hodnota = přetok, záporná = odběr (W nebo kW — automaticky převedeno). Použijte místo senzoru přetoku do sítě, pokud váš střídač poskytuje kombinovaný senzor.",
+          "load_power": "Senzor hlásící celkovou spotřebu domácnosti (W nebo kW — automaticky převedeno).",
+          "battery_soc": "Senzor hlásící stav nabití baterie v procentech.",
+          "battery_power": "Kombinovaný senzor, kde kladná hodnota = nabíjení, záporná = vybíjení (W nebo kW — automaticky převedeno). Použijte tento NEBO samostatné senzory nabíjení/vybíjení níže.",
+          "battery_charge_power": "Senzor hlásící nabíjecí výkon baterie (W nebo kW — automaticky převedeno). Použijte společně se senzorem vybíjení baterie jako alternativu ke kombinovanému senzoru výkonu baterie.",
+          "battery_discharge_power": "Senzor hlásící vybíjecí výkon baterie (W nebo kW — automaticky převedeno). Použijte společně se senzorem nabíjení baterie jako alternativu ke kombinovanému senzoru výkonu baterie.",
+          "battery_capacity": "Celková využitelná kapacita baterie v kilowatthodinách."
+        }
+      },
+      "energy": {
+        "title": "Ceny energie",
+        "description": "Nastavte tarif elektřiny pro chytré plánování.",
+        "data": {
+          "tariff_provider": "Poskytovatel tarifu",
+          "price_sensor": "Senzor ceny elektřiny",
+          "cheap_price_threshold": "Práh levné elektřiny",
+          "battery_charge_price_threshold": "Práh ceny pro nabíjení baterie",
+          "feed_in_tariff": "Výkupní tarif",
+          "feed_in_tariff_sensor": "Senzor výkupního tarifu"
+        },
+        "data_description": {
+          "tariff_provider": "Vyberte integraci poskytovatele ceny elektřiny.",
+          "price_sensor": "Vyberte entitu senzoru, která poskytuje aktuální cenu elektřiny. Pro Tibber použijte cenový senzor. Pro Octopus vyberte senzor ceny elektřiny. Pro Awattar/Nordpool vyberte senzor spotové ceny.",
+          "cheap_price_threshold": "Cena, pod kterou je elektřina považována za levnou.",
+          "battery_charge_price_threshold": "Cena, pod kterou je povoleno nabíjení baterie ze sítě.",
+          "feed_in_tariff": "Cena za kWh získaná za energii dodanou do sítě.",
+          "feed_in_tariff_sensor": "Volitelný senzor pro dynamický výkupní tarif (přepíše statickou hodnotu)."
+        }
+      },
+      "forecast": {
+        "title": "Solární předpověď",
+        "description": "Nastavte předpověď výroby FVE pro inteligentní plánování.",
+        "data": {
+          "forecast_provider": "Poskytovatel předpovědi",
+          "forecast_sensor": "Senzor předpovědi",
+          "forecast_tomorrow_sensor": "Senzor předpovědi na zítra (volitelný)",
+          "additional_forecast_sensors": "Další senzory předpovědi",
+          "additional_forecast_tomorrow_sensors": "Další senzory předpovědi na zítra"
+        },
+        "data_description": {
+          "forecast_provider": "Vyberte integraci poskytovatele solární předpovědi.",
+          "forecast_sensor": "Vyberte entitu senzoru poskytující solární předpověď. Pro Solcast vyberte senzor předpovědi, který obsahuje data detailedForecast (např. sensor.solcast_pv_forecast_forecast_today).",
+          "forecast_tomorrow_sensor": "Volitelný senzor pro celkovou zítřejší předpověď (např. sensor.solcast_pv_forecast_forecast_tomorrow). Umožňuje předběžné plánování podle počasí.",
+          "additional_forecast_sensors": "Předpovědi pro další FVE pole. Duplicitní ID entit se započítají pouze jednou.",
+          "additional_forecast_tomorrow_sensors": "Společně se samostatným senzorem na zítra tyto zdroje nahrazují zítřejší část primárních předpovědí."
+        }
+      },
+      "battery": {
+        "title": "Strategie baterie",
+        "description": "Nastavte, jak má být spravována baterie společně s řízením spotřebičů.",
+        "data": {
+          "battery_strategy": "Strategie baterie",
+          "battery_target_soc": "Cílový stav nabití (%)",
+          "battery_target_time": "Cílový čas",
+          "allow_grid_charging": "Povolit nabíjení ze sítě",
+          "battery_max_discharge_entity": "Entita max. vybíjecího výkonu baterie",
+          "battery_max_discharge_default": "Výchozí max. vybíjecí výkon (W)",
+          "min_battery_soc": "Minimální SoC baterie (%)",
+          "auto_battery_grid_charge": "Automaticky vynutit nabíjení baterie během oken levného tarifu",
+          "battery_grid_charge_power_w": "Výkon vynuceného nabíjení ze sítě (W)",
+          "grid_charge_engage_min_duration_minutes": "Minimální doba aktivace (min)",
+          "inverter_force_charge_enable_entity": "Entita příkazu vynuceného nabíjení střídače",
+          "inverter_force_charge_enable_engage_value": "Hodnota pro aktivaci (např. 'Forced charge' nebo 'on')",
+          "inverter_force_charge_enable_disengage_value": "Hodnota pro deaktivaci (např. 'Stop (default)' nebo 'off')",
+          "inverter_force_charge_mode_entity": "Entita režimu střídače (volitelná, např. výběr režimu EMS)",
+          "inverter_force_charge_mode_engage_value": "Hodnota režimu pro aktivaci (např. 'Forced mode')",
+          "inverter_force_charge_mode_disengage_value": "Hodnota režimu pro deaktivaci (např. 'Self-consumption mode')",
+          "inverter_force_charge_power_entity": "Entita výkonu vynuceného nabíjení střídače (volitelná, input_number/number)",
+          "dynamic_battery_charge_enabled": "Povolit dynamické nabíjení baterie",
+          "inverter_battery_max_charge_power_entity": "Entita max. nabíjecího výkonu baterie střídače",
+          "battery_max_charge_power_w": "Max. nabíjecí výkon baterie (W)",
+          "battery_trickle_charge_power_w": "Udržovací nabíjecí výkon baterie (W)"
+        },
+        "data_description": {
+          "battery_strategy": "Jak upřednostňovat nabíjení baterie vůči řízení spotřebičů.",
+          "battery_target_soc": "Požadovaná úroveň nabití baterie, které má být dosaženo do cílového času.",
+          "battery_target_time": "Čas, do kterého má baterie dosáhnout cílového SoC.",
+          "allow_grid_charging": "Povolit nabíjení baterie ze sítě během období levného tarifu.",
+          "battery_max_discharge_entity": "Entita pro řízení maximálního vybíjecího výkonu baterie.",
+          "battery_max_discharge_default": "Výchozí maximální vybíjecí výkon, pokud není aktivní žádné přepsání.",
+          "min_battery_soc": "Když SoC baterie klesne pod tento práh, všechny zbytné spotřebiče jsou odpojeny a vybíjení baterie je blokováno. Ponechte prázdné pro vypnutí.",
+          "auto_battery_grid_charge": "Pokud je povoleno, koordinátor automaticky aktivuje režim vynuceného nabíjení během oken levného tarifu.",
+          "battery_grid_charge_power_w": "Cílový nabíjecí výkon ve wattech při vynuceném nabíjení ze sítě.",
+          "grid_charge_engage_min_duration_minutes": "Minimální počet minut, po který musí okno levného tarifu trvat, než se aktivuje vynucené nabíjení.",
+          "inverter_force_charge_enable_entity": "Entita používaná k přepnutí střídače do nebo z režimu vynuceného nabíjení ze sítě (select, switch nebo input_boolean).",
+          "inverter_force_charge_enable_engage_value": "Hodnota zapsaná do aktivační entity pro spuštění vynuceného nabíjení (např. 'Forced charge', 'on').",
+          "inverter_force_charge_enable_disengage_value": "Hodnota zapsaná do aktivační entity pro zastavení vynuceného nabíjení (např. 'Stop (default)', 'off').",
+          "inverter_force_charge_mode_entity": "Volitelná druhá entita pro střídače, které vyžadují samostatný příkaz režimu (např. přepínač režimu EMS).",
+          "inverter_force_charge_mode_engage_value": "Hodnota zapsaná do entity režimu při aktivaci vynuceného nabíjení (např. 'Forced mode').",
+          "inverter_force_charge_mode_disengage_value": "Hodnota zapsaná do entity režimu při deaktivaci vynuceného nabíjení (např. 'Self-consumption mode').",
+          "inverter_force_charge_power_entity": "Volitelná číselná entita pro nastavení cílového výkonu vynuceného nabíjení na střídači.",
+          "dynamic_battery_charge_enabled": "Pokud je povoleno, integrace v každém cyklu zapisuje hodnotu ve wattech do nakonfigurované entity střídače pro omezení/maximalizaci nabíjení baterie na základě křivky z předpovědi a nastaveného měkkého limitu přetoku. Vyžaduje poskytovatele předpovědi, kapacitu baterie, senzor SoC baterie a nastavený limit přetoku. Ve výchozím nastavení vypnuto.",
+          "inverter_battery_max_charge_power_entity": "Zapisovatelná entita HA přijímající watty jako max. nabíjecí výkon baterie. Musí to být entita number nebo input_number. Strategie Nejprve baterie (Battery First) také respektuje její aktuální limit, včetně nuly.",
+          "battery_max_charge_power_w": "Maximální nabíjecí výkon baterie ve wattech. Omezuje také rezervaci strategie Nejprve baterie (Battery First) pod cílovým SoC. Pokud je nastavena entita aktuálního limitu nabíjení, rezervaci dále omezuje; bez zadaného maxima je chráněno pouze aktuálně měřené nabíjení.",
+          "battery_trickle_charge_power_w": "Minimální hodnota, kterou integrace zapisuje při odkladu nabíjení v ranních hodinách. Výchozí 100 W, aby vyhověla hardwaru, který odmítá přesnou hodnotu 0."
+        }
+      },
+      "settings": {
+        "title": "Globální nastavení",
+        "description": "Nastavte globální chování, intervaly aktualizací a předvolby oznámení.",
+        "data": {
+          "export_limit": "Limit přetoku (W)",
+          "off_threshold": "Práh pro vypnutí (W)",
+          "controller_interval": "Interval aktualizace kontroléru",
+          "planner_interval": "Interval aktualizace plánovače",
+          "plan_influence": "Režim vlivu plánu",
+          "enable_preemption": "Povolit přednostní vytlačení",
+          "notification_service": "Služba oznámení",
+          "notify_appliance_on": "Oznámit zapnutí spotřebiče",
+          "notify_appliance_off": "Oznámit vypnutí spotřebiče",
+          "notify_daily_summary": "Oznámit denní souhrn",
+          "on_threshold": "Výchozí rezerva pro zapnutí"
+        },
+        "data_description": {
+          "export_limit": "Maximální povolený výkon dodávaný do sítě (0 = bez limitu).",
+          "off_threshold": "Práh vypnutí ve wattech (−500 až +500). Kladné hodnoty zachovávají rezervu přetoku při solárních startech a úpravách proudu.",
+          "controller_interval": "Jak často kontrolér vyhodnocuje a upravuje spotřebiče.",
+          "planner_interval": "Jak často plánovač přepočítává denní rozvrh.",
+          "plan_influence": "Řídí, jak 24hodinový plánovač ovlivňuje rozhodování v reálném čase. 'Light' snižuje prahy zapnutí, když plán očekává přebytky. 'Plan follows' aktivně plánuje spotřebiče podle předpovědi a tarifů. 'None' vypíná vliv plánu (čistě reaktivní řízení).",
+          "enable_preemption": "Pokud je povoleno, optimalizátor může odpojit spotřebiče s nižší prioritou, aby spustil spotřebiče s vyšší prioritou, které nemají dostatek přebytečného výkonu. Vypněte pro jednoduché přidělování pouze podle priority.",
+          "notification_service": "Cílová služba oznámení v HA (např. notify.mobile_app_phone).",
+          "notify_appliance_on": "Odeslat oznámení, když integrace zapne spotřebič.",
+          "notify_appliance_off": "Odeslat oznámení, když integrace vypne spotřebič.",
+          "notify_daily_summary": "Odeslat o půlnoci denní souhrn se statistikami energie.",
+          "on_threshold": "Volitelná globální výchozí hodnota ve wattech. Hodnoty specifické pro spotřebič mají přednost. Prázdné pole ponechá výchozí hodnoty: 200 W pro pevné zátěže, 50 W pro dynamické zátěže."
+        }
+      }
+    },
+    "error": {
+      "invalid_voltage": "Síťové napětí musí být mezi 100 V a 500 V.",
+      "no_grid_sensor": "Musíte nastavit alespoň jeden ze senzorů: senzor přetoku do sítě, kombinovaný senzor odběru/přetoku nebo senzor výkonu zátěže.",
+      "missing_price_sensor": "Pokud je vybrán poskytovatel tarifu, je vyžadován senzor ceny elektřiny.",
+      "missing_forecast_sensor": "Pokud je vybrán poskytovatel předpovědi, je vyžadován senzor předpovědi.",
+      "invalid_soc": "Stav nabití musí být mezi 0 % a 100 %.",
+      "missing_inverter_battery_charge_entity": "Pokud je povoleno dynamické nabíjení baterie, je vyžadována entita max. nabíjecího výkonu baterie střídače.",
+      "missing_battery_max_charge_power": "Pokud je povoleno dynamické nabíjení baterie, je vyžadován max. nabíjecí výkon baterie.",
+      "battery_max_charge_below_trickle": "Max. nabíjecí výkon baterie musí být větší než udržovací nabíjecí výkon.",
+      "missing_export_limit_for_dynamic_charge": "Pokud je povoleno dynamické nabíjení baterie, musí být nastaven limit přetoku."
+    },
+    "abort": {
+      "already_configured": "PV Excess Control je již nakonfigurován."
+    }
+  },
+  "config_subentries": {
+    "appliance": {
+      "title": "Spotřebič",
+      "description": "Přidejte spotřebič řízený podle přebytků FVE nebo levného tarifu ze sítě.",
+      "step": {
+        "user": {
+          "title": "Přidat spotřebič",
+          "description": "Nastavte základní údaje a výkonový profil tohoto spotřebiče.",
+          "data": {
+            "appliance_name": "Název spotřebiče",
+            "appliance_entity": "Entita spotřebiče",
+            "appliance_priority": "Priorita (1–1000)",
+            "nominal_power": "Jmenovitý výkon (W)",
+            "actual_power_entity": "Senzor aktuálního výkonu",
+            "phases": "Počet fází"
+          },
+          "data_description": {
+            "appliance_name": "Přehledný název tohoto spotřebiče.",
+            "appliance_entity": "Spínač nebo jiná ovladatelná entita tohoto spotřebiče.",
+            "appliance_priority": "Nižší číslo = vyšší priorita. Spotřebiče s vyšší prioritou dostanou přebytečný výkon jako první.",
+            "nominal_power": "Jmenovitý příkon tohoto spotřebiče ve wattech.",
+            "actual_power_entity": "Volitelný senzor hlásící aktuální spotřebu výkonu (W nebo kW — automaticky převedeno).",
+            "phases": "Počet elektrických fází, které tento spotřebič využívá."
+          }
+        },
+        "current": {
+          "title": "Nastavení dynamického proudu",
+          "description": "Nastavte dynamické řízení proudu pro spotřebiče s proměnlivým výkonem, jako jsou nabíječky EV.",
+          "data": {
+            "dynamic_current": "Povolit dynamické řízení proudu",
+            "current_entity": "Entita řízení proudu",
+            "min_current": "Minimální proud (A)",
+            "max_current": "Maximální proud (A)",
+            "current_step": "Velikost kroku proudu (A)",
+            "cheap_grid_target_current": "Cílový proud v levném okně (A)",
+            "ev_soc_entity": "Senzor stavu nabití EV",
+            "ev_connected_entity": "Senzor připojení EV",
+            "ev_target_soc": "Cílové SoC EV",
+            "current_update_interval": "Minimální interval pro zvýšení proudu (s)",
+            "current_min_change": "Minimální zvýšení proudu (A)",
+            "phase_count_entity": "Senzor skutečného počtu fází"
+          },
+          "data_description": {
+            "dynamic_current": "Povolte pro řízení tohoto spotřebiče úpravou jeho proudu namísto prostého zapnutí/vypnutí.",
+            "current_entity": "Číselná entita pro nastavení nabíjecího proudu.",
+            "min_current": "Minimální provozní proud v ampérech.",
+            "max_current": "Maximální provozní proud v ampérech.",
+            "current_step": "Rozlišení úprav proudu. 0,1 A pro jemné řízení, 1,0 A pro celoampérové kroky. Přizpůsobte podporovanému rozlišení vašeho zařízení.",
+            "cheap_grid_target_current": "Cílový proud během oken levného tarifu, pokud je povoleno doplňování ze sítě. Výchozí hodnota je max_current. Omezeno hodnotou max_grid_power, pokud je nastavena. Ponechte prázdné pro použití min_current (původní chování).",
+            "ev_soc_entity": "Senzor hlásící stav nabití baterie elektromobilu (EV).",
+            "ev_connected_entity": "Binární senzor udávající, zda je elektromobil (EV) připojen.",
+            "ev_target_soc": "Zastavit nabíjení, když EV dosáhne tohoto stavu nabití (%).",
+            "current_update_interval": "Zpozdí automatické zvýšení proudu po úspěšné změně. Snížení a ruční přepsání zůstávají okamžité. Hodnota 0 zpoždění vypne.",
+            "current_min_change": "Ignoruje automatická zvýšení proudu menší než tato hodnota. Snížení zůstávají okamžitá. Hodnota 0 toto minimum vypne.",
+            "phase_count_entity": "Volitelné celé číslo 1–3 pro výpočet výkonu. Při hodnotě 0 nebo nedostupnosti se zachová poslední platný počet (po spuštění výchozí nastavený počet fází). Nepřepíná fáze v hardwaru nabíječky."
+          }
+        },
+        "constraints": {
+          "title": "Omezení a nastavení sítě",
+          "description": "Nastavte provozní omezení, doplňování ze sítě a parametry velkého spotřebiče.",
+          "data": {
+            "switch_interval": "Minimální interval přepnutí (s)",
+            "averaging_window": "Okno průměrování (s)",
+            "on_only": "Pouze zapínat (nikdy nevypínat)",
+            "protect_from_preemption": "Chránit před vytlačením",
+            "min_daily_runtime": "Minimální denní doba běhu (min)",
+            "max_daily_runtime": "Maximální denní doba běhu (min)",
+            "max_daily_activations": "Max. denních aktivací",
+            "on_threshold": "Rezerva pro zapnutí (W)",
+            "completion_power_threshold": "Práh výkonu pro dokončení (W)",
+            "schedule_deadline": "Termín splnění rozvrhu",
+            "start_after": "Spustit nejdříve v",
+            "end_before": "Ukončit nejpozději v",
+            "allow_grid_supplement": "Povolit doplňování ze sítě",
+            "max_grid_power": "Maximální výkon ze sítě (W)",
+            "cheap_price_threshold": "Práh levné elektřiny",
+            "is_big_consumer": "Velký spotřebič",
+            "battery_discharge_override": "Přepsání vybíjení baterie (W)",
+            "requires_appliance": "Vyžaduje spotřebič",
+            "helper_only": "Spouštět pouze jako pomocný spotřebič",
+            "enable_condition_entity": "Podmínka povolení",
+            "enable_condition_mode": "Chování podmínky",
+            "start_delay": "Zpoždění solárního startu",
+            "remaining_runtime_entity": "Entita zbývající doby běhu (minuty)",
+            "require_contiguous_runtime": "Vyžadovat souvislou dobu běhu"
+          },
+          "data_description": {
+            "switch_interval": "Minimální doba mezi zapnutím a vypnutím tohoto spotřebiče.",
+            "averaging_window": "Vlastní okno průměrování pro výpočet přebytečného výkonu. Kratší okna reagují rychleji, ale mohou způsobovat častější spínání. Ponechte prázdné pro použití globální výchozí hodnoty (1800 sekund / 30 minut).",
+            "on_only": "Pokud je povoleno, tento spotřebič bude pouze zapínán, nikdy automaticky vypínán.",
+            "protect_from_preemption": "Pokud je povoleno, tento spotřebič nebude nikdy odpojen, aby uvolnil místo spotřebiči s vyšší prioritou.",
+            "min_daily_runtime": "Minimální počet minut, po který by měl tento spotřebič denně běžet.",
+            "max_daily_runtime": "Maximální počet minut, po který smí tento spotřebič denně běžet.",
+            "max_daily_activations": "Maximální počet zapnutí tohoto spotřebiče za den. Ponechte prázdné pro neomezený počet.",
+            "on_threshold": "Dodatečný přebytečný výkon (ve wattech) požadovaný nad minimum spotřebiče pro jeho zapnutí. Ponechte prázdné pro výchozí hodnotu (200 W standardní, 50 W dynamický proud).",
+            "completion_power_threshold": "Výkon (ve wattech), pod kterým je spotřebič považován za dokončený. Pokud je nastaveno, cykly se skutečným výkonem pod tímto prahem se nezapočítávají do denní doby běhu. Ponechte prázdné pro vypnutí.",
+            "schedule_deadline": "Čas, do kterého musí být splněna minimální denní doba běhu.",
+            "start_after": "Nejdřívější čas, kdy smí tento spotřebič běžet. Ponechte prázdné bez omezení.",
+            "end_before": "Nejpozdější čas, kdy smí tento spotřebič běžet. Ponechte prázdné bez omezení.",
+            "allow_grid_supplement": "Povolit odběr ze sítě, když je cena elektřiny levná. Práh ceny lze nastavit níže, jinak se použije globální práh levné elektřiny.",
+            "max_grid_power": "Maximální počet wattů odebíraných ze sítě během doplňování při levném tarifu.",
+            "cheap_price_threshold": "Cenový práh, pod kterým je pro tento spotřebič povoleno doplňování ze sítě. Ponechte prázdné pro použití globálního prahu.",
+            "is_big_consumer": "Označit jako velký spotřebič pro řízení vybíjení baterie během jeho chodu. Níže nastavte 'Přepsání vybíjení baterie' pro určení limitu vybíjení.",
+            "battery_discharge_override": "Přepsat maximální vybíjecí výkon baterie (ve wattech), když je tento spotřebič aktivní.",
+            "requires_appliance": "Vyberte spotřebič, který musí běžet předtím, než se tento může spustit. Např. tepelné čerpadlo bazénu vyžaduje bazénovou filtraci.",
+            "helper_only": "Pokud je povoleno, tento spotřebič běží pouze tehdy, když jej jiný spotřebič uvádí jako svou požadovanou závislost. Nikdy se nespustí samostatně na základě přebytků.",
+            "enable_condition_entity": "Volitelný binární senzor nebo pomocník typu přepínač (input_boolean). Stav vypnuto nebo nedostupný blokuje automatické starty.",
+            "enable_condition_mode": "'Pouze před spuštěním' kontroluje podmínku jen před startem. 'Před spuštěním a během provozu' navíc zastaví běžící spotřebič, pokud je podmínka vypnutá nebo nedostupná, včetně zařízení nastavených na 'Pouze zapínat'. Ruční přepsání má přednost.",
+            "start_delay": "Doba (v sekundách), po kterou musí být nepřetržitě k dispozici dostatečný přidělený solární výkon před spuštěním. Provoz za levný tarif, vynucené termíny a ruční přepsání toto zpoždění obcházejí. Podmínky a zpoždění nastavujte na závislých spotřebičích, nikoli na pomocných zařízeních.",
+            "remaining_runtime_entity": "Senzor nebo číselný pomocník hlásící ještě potřebné minuty. Nula ukončí požadavek; neznámá hodnota zabrání novým startům. Nelze kombinovat s kladným pevným denním minimem.",
+            "require_contiguous_runtime": "Po spuštění pokračovat v požadovaném cyklu i při poklesech solárního výkonu. Vyžaduje kladné denní maximum; bezpečnostní limity zůstávají v platnosti."
+          }
+        },
+        "reconfigure_basic": {
+          "title": "Upravit spotřebič",
+          "description": "Aktualizujte základní údaje a výkonový profil tohoto spotřebiče.",
+          "data": {
+            "appliance_name": "Název spotřebiče",
+            "appliance_entity": "Entita spotřebiče",
+            "appliance_priority": "Priorita (1–1000)",
+            "nominal_power": "Jmenovitý výkon (W)",
+            "actual_power_entity": "Senzor aktuálního výkonu",
+            "phases": "Počet fází"
+          },
+          "data_description": {
+            "appliance_name": "Přehledný název tohoto spotřebiče.",
+            "appliance_entity": "Spínač nebo jiná ovladatelná entita tohoto spotřebiče.",
+            "appliance_priority": "Nižší číslo = vyšší priorita. Spotřebiče s vyšší prioritou dostanou přebytečný výkon jako první.",
+            "nominal_power": "Jmenovitý příkon tohoto spotřebiče ve wattech.",
+            "actual_power_entity": "Volitelný senzor hlásící aktuální spotřebu výkonu (W nebo kW — automaticky převedeno).",
+            "phases": "Počet elektrických fází, které tento spotřebič využívá."
+          }
+        },
+        "reconfigure_current": {
+          "title": "Upravit nastavení dynamického proudu",
+          "description": "Aktualizujte nastavení dynamického řízení proudu.",
+          "data": {
+            "dynamic_current": "Povolit dynamické řízení proudu",
+            "current_entity": "Entita řízení proudu",
+            "min_current": "Minimální proud (A)",
+            "max_current": "Maximální proud (A)",
+            "current_step": "Velikost kroku proudu (A)",
+            "cheap_grid_target_current": "Cílový proud v levném okně (A)",
+            "ev_soc_entity": "Senzor stavu nabití EV",
+            "ev_connected_entity": "Senzor připojení EV",
+            "ev_target_soc": "Cílové SoC EV",
+            "current_update_interval": "Minimální interval pro zvýšení proudu (s)",
+            "current_min_change": "Minimální zvýšení proudu (A)",
+            "phase_count_entity": "Senzor skutečného počtu fází"
+          },
+          "data_description": {
+            "dynamic_current": "Povolte pro řízení tohoto spotřebiče úpravou jeho proudu namísto prostého zapnutí/vypnutí.",
+            "current_entity": "Číselná entita pro nastavení nabíjecího proudu.",
+            "min_current": "Minimální provozní proud v ampérech.",
+            "max_current": "Maximální provozní proud v ampérech.",
+            "current_step": "Rozlišení úprav proudu. 0,1 A pro jemné řízení, 1,0 A pro celoampérové kroky. Přizpůsobte podporovanému rozlišení vašeho zařízení.",
+            "cheap_grid_target_current": "Cílový proud během oken levného tarifu, pokud je povoleno doplňování ze sítě. Výchozí hodnota je max_current. Omezeno hodnotou max_grid_power, pokud je nastavena. Ponechte prázdné pro použití min_current (původní chování).",
+            "ev_soc_entity": "Senzor hlásící stav nabití baterie elektromobilu (EV).",
+            "ev_connected_entity": "Binární senzor udávající, zda je elektromobil (EV) připojen.",
+            "ev_target_soc": "Zastavit nabíjení, když EV dosáhne tohoto stavu nabití (%).",
+            "current_update_interval": "Zpozdí automatické zvýšení proudu po úspěšné změně. Snížení a ruční přepsání zůstávají okamžité. Hodnota 0 zpoždění vypne.",
+            "current_min_change": "Ignoruje automatická zvýšení proudu menší než tato hodnota. Snížení zůstávají okamžitá. Hodnota 0 toto minimum vypne.",
+            "phase_count_entity": "Volitelné celé číslo 1–3 pro výpočet výkonu. Při hodnotě 0 nebo nedostupnosti se zachová poslední platný počet (po spuštění výchozí nastavený počet fází). Nepřepíná fáze v hardwaru nabíječky."
+          }
+        },
+        "reconfigure_constraints": {
+          "title": "Upravit omezení a nastavení sítě",
+          "description": "Aktualizujte provozní omezení, doplňování ze sítě a parametry velkého spotřebiče.",
+          "data": {
+            "switch_interval": "Minimální interval přepnutí (s)",
+            "averaging_window": "Okno průměrování (s)",
+            "on_only": "Pouze zapínat (nikdy nevypínat)",
+            "protect_from_preemption": "Chránit před vytlačením",
+            "min_daily_runtime": "Minimální denní doba běhu (min)",
+            "max_daily_runtime": "Maximální denní doba běhu (min)",
+            "max_daily_activations": "Max. denních aktivací",
+            "on_threshold": "Rezerva pro zapnutí (W)",
+            "completion_power_threshold": "Práh výkonu pro dokončení (W)",
+            "schedule_deadline": "Termín splnění rozvrhu",
+            "start_after": "Spustit nejdříve v",
+            "end_before": "Ukončit nejpozději v",
+            "allow_grid_supplement": "Povolit doplňování ze sítě",
+            "max_grid_power": "Maximální výkon ze sítě (W)",
+            "cheap_price_threshold": "Práh levné elektřiny",
+            "is_big_consumer": "Velký spotřebič",
+            "battery_discharge_override": "Přepsání vybíjení baterie (W)",
+            "requires_appliance": "Vyžaduje spotřebič",
+            "helper_only": "Spouštět pouze jako pomocný spotřebič",
+            "enable_condition_entity": "Podmínka povolení",
+            "enable_condition_mode": "Chování podmínky",
+            "start_delay": "Zpoždění solárního startu",
+            "remaining_runtime_entity": "Entita zbývající doby běhu (minuty)",
+            "require_contiguous_runtime": "Vyžadovat souvislou dobu běhu"
+          },
+          "data_description": {
+            "switch_interval": "Minimální doba mezi zapnutím a vypnutím tohoto spotřebiče.",
+            "averaging_window": "Vlastní okno průměrování pro výpočet přebytečného výkonu. Kratší okna reagují rychleji, ale mohou způsobovat častější spínání. Ponechte prázdné pro použití globální výchozí hodnoty (1800 sekund / 30 minut).",
+            "on_only": "Pokud je povoleno, tento spotřebič bude pouze zapínán, nikdy automaticky vypínán.",
+            "protect_from_preemption": "Pokud je povoleno, tento spotřebič nebude nikdy odpojen, aby uvolnil místo spotřebiči s vyšší prioritou.",
+            "min_daily_runtime": "Minimální počet minut, po který by měl tento spotřebič denně běžet.",
+            "max_daily_runtime": "Maximální počet minut, po který smí tento spotřebič denně běžet.",
+            "max_daily_activations": "Maximální počet zapnutí tohoto spotřebiče za den. Ponechte prázdné pro neomezený počet.",
+            "on_threshold": "Dodatečný přebytečný výkon (ve wattech) požadovaný nad minimum spotřebiče pro jeho zapnutí. Ponechte prázdné pro výchozí hodnotu (200 W standardní, 50 W dynamický proud).",
+            "completion_power_threshold": "Výkon (ve wattech), pod kterým je spotřebič považován za dokončený. Pokud je nastaveno, cykly se skutečným výkonem pod tímto prahem se nezapočítávají do denní doby běhu. Ponechte prázdné pro vypnutí.",
+            "schedule_deadline": "Čas, do kterého musí být splněna minimální denní doba běhu.",
+            "start_after": "Nejdřívější čas, kdy smí tento spotřebič běžet. Ponechte prázdné bez omezení.",
+            "end_before": "Nejpozdější čas, kdy smí tento spotřebič běžet. Ponechte prázdné bez omezení.",
+            "allow_grid_supplement": "Povolit odběr ze sítě, když je cena elektřiny levná. Práh ceny lze nastavit níže, jinak se použije globální práh levné elektřiny.",
+            "max_grid_power": "Maximální počet wattů odebíraných ze sítě během doplňování při levném tarifu.",
+            "cheap_price_threshold": "Cenový práh, pod kterým je pro tento spotřebič povoleno doplňování ze sítě. Ponechte prázdné pro použití globálního prahu.",
+            "is_big_consumer": "Označit jako velký spotřebič pro řízení vybíjení baterie během jeho chodu. Níže nastavte 'Přepsání vybíjení baterie' pro určení limitu vybíjení.",
+            "battery_discharge_override": "Přepsat maximální vybíjecí výkon baterie (ve wattech), když je tento spotřebič aktivní.",
+            "requires_appliance": "Vyberte spotřebič, který musí běžet předtím, než se tento může spustit. Např. tepelné čerpadlo bazénu vyžaduje bazénovou filtraci.",
+            "helper_only": "Pokud je povoleno, tento spotřebič běží pouze tehdy, když jej jiný spotřebič uvádí jako svou požadovanou závislost. Nikdy se nespustí samostatně na základě přebytků.",
+            "enable_condition_entity": "Volitelný binární senzor nebo pomocník typu přepínač (input_boolean). Stav vypnuto nebo nedostupný blokuje automatické starty.",
+            "enable_condition_mode": "'Pouze před spuštěním' kontroluje podmínku jen před startem. 'Před spuštěním a během provozu' navíc zastaví běžící spotřebič, pokud je podmínka vypnutá nebo nedostupná, včetně zařízení nastavených na 'Pouze zapínat'. Ruční přepsání má přednost.",
+            "start_delay": "Doba (v sekundách), po kterou musí být nepřetržitě k dispozici dostatečný přidělený solární výkon před spuštěním. Provoz za levný tarif, vynucené termíny a ruční přepsání toto zpoždění obcházejí. Podmínky a zpoždění nastavujte na závislých spotřebičích, nikoli na pomocných zařízeních.",
+            "remaining_runtime_entity": "Senzor nebo číselný pomocník hlásící ještě potřebné minuty. Nula ukončí požadavek; neznámá hodnota zabrání novým startům. Nelze kombinovat s kladným pevným denním minimem.",
+            "require_contiguous_runtime": "Po spuštění pokračovat v požadovaném cyklu i při poklesech solárního výkonu. Vyžaduje kladné denní maximum; bezpečnostní limity zůstávají v platnosti."
+          }
+        }
+      },
+      "error": {
+        "missing_name": "Název spotřebiče je povinný.",
+        "missing_entity": "Musí být vybrána entita spotřebiče.",
+        "invalid_power": "Jmenovitý výkon musí být větší než 0.",
+        "missing_current_entity": "Pokud je povoleno dynamické řízení proudu, je vyžadována entita řízení proudu.",
+        "invalid_current_range": "Minimální proud musí být menší než maximální proud.",
+        "invalid_runtime_range": "Minimální denní doba běhu musí být menší nebo rovna maximální denní době běhu.",
+        "missing_max_grid_power": "Pokud je povoleno doplňování ze sítě, je vyžadován maximální výkon ze sítě.",
+        "suggest_big_consumer": "Tento spotřebič odebírá 3000 W nebo více. Zvažte zapnutí volby 'Velký spotřebič', abyste zabránili vybíjení baterie během jeho chodu. Odešlete znovu pro zachování aktuálního nastavení.",
+        "cheap_grid_target_current_requires_dynamic": "Cílový proud v levném okně je dostupný pouze pro spotřebiče s dynamickým řízením proudu. Povolte dynamické řízení proudu (dynamic_current) nebo ponechte toto pole prázdné.",
+        "circular_dependency": "Cyklická závislost: vybraný spotřebič již závisí na tomto spotřebiči.",
+        "helper_only_with_requires": "Spotřebič nemůže být současně pomocným spotřebičem a mít vlastní závislost. Buď vymažte 'Vyžaduje spotřebič', nebo zrušte zaškrtnutí 'Spouštět pouze jako pomocný spotřebič'.",
+        "helper_only_with_gate": "Pomocné spotřebiče nemohou mít vlastní podmínku povolení ani zpoždění startu. Nastavte je na závislém spotřebiči.",
+        "runtime_source_conflict": "Entitu zbývající doby běhu nelze kombinovat s kladným pevným denním minimem.",
+        "contiguous_requires_maximum": "Souvislá doba běhu vyžaduje kladné denní maximum.",
+        "helper_only_with_runtime": "Pomocné spotřebiče nemohou mít samostatný požadavek na dobu běhu."
+      },
+      "abort": {
+        "reconfigure_successful": "Konfigurace spotřebiče byla úspěšně aktualizována.",
+        "reconfigure_not_supported": "Rekonfigurace není v této verzi HA podporována. Smažte spotřebič a přidejte jej znovu."
+      }
+    }
+  },
+  "options": {
+    "step": {
+      "user": {
+        "title": "Nastavení střídače",
+        "description": "Aktualizujte typ střídače a síťové napětí.",
+        "data": {
+          "inverter_type": "Typ střídače",
+          "grid_voltage": "Síťové napětí (V)"
+        },
+        "data_description": {
+          "inverter_type": "Vyberte 'Hybrid', pokud je k vašemu střídači připojena baterie.",
+          "grid_voltage": "Vaše místní síťové napětí (typicky 230 V v Evropě, 120 V v Severní Americe)."
+        }
+      },
+      "sensors": {
+        "title": "Mapování senzorů",
+        "description": "Aktualizujte mapování svých senzorů.",
+        "data": {
+          "pv_power": "Senzor výkonu výroby FVE",
+          "grid_export": "Senzor výkonu přetoku do sítě",
+          "import_export_power": "Kombinovaný senzor výkonu odběru/přetoku",
+          "load_power": "Senzor výkonu zátěže",
+          "battery_soc": "Senzor stavu nabití baterie (SoC)",
+          "battery_power": "Kombinovaný senzor výkonu baterie",
+          "battery_charge_power": "Senzor nabíjecího výkonu baterie",
+          "battery_discharge_power": "Senzor vybíjecího výkonu baterie",
+          "battery_capacity": "Kapacita baterie (kWh)"
+        },
+        "data_description": {
+          "pv_power": "Senzor hlásící vaši aktuální výrobu FVE (W nebo kW — automaticky převedeno).",
+          "grid_export": "Senzor hlásící výkon dodávaný do sítě (W nebo kW — automaticky převedeno).",
+          "import_export_power": "Kombinovaný senzor, kde kladná hodnota = přetok, záporná = odběr (W nebo kW — automaticky převedeno). Použijte místo senzoru přetoku do sítě, pokud váš střídač poskytuje kombinovaný senzor.",
+          "load_power": "Senzor hlásící celkovou spotřebu domácnosti (W nebo kW — automaticky převedeno).",
+          "battery_soc": "Senzor hlásící stav nabití baterie v procentech.",
+          "battery_power": "Kombinovaný senzor, kde kladná hodnota = nabíjení, záporná = vybíjení (W nebo kW — automaticky převedeno). Použijte tento NEBO samostatné senzory nabíjení/vybíjení níže.",
+          "battery_charge_power": "Senzor hlásící nabíjecí výkon baterie (W nebo kW — automaticky převedeno). Použijte společně se senzorem vybíjení baterie jako alternativu ke kombinovanému senzoru výkonu baterie.",
+          "battery_discharge_power": "Senzor hlásící vybíjecí výkon baterie (W nebo kW — automaticky převedeno). Použijte společně se senzorem nabíjení baterie jako alternativu ke kombinovanému senzoru výkonu baterie.",
+          "battery_capacity": "Celková využitelná kapacita baterie v kilowatthodinách."
+        }
+      },
+      "energy": {
+        "title": "Ceny energie",
+        "description": "Aktualizujte nastavení tarifu elektřiny.",
+        "data": {
+          "tariff_provider": "Poskytovatel tarifu",
+          "price_sensor": "Senzor ceny elektřiny",
+          "cheap_price_threshold": "Práh levné elektřiny",
+          "battery_charge_price_threshold": "Práh ceny pro nabíjení baterie",
+          "feed_in_tariff": "Výkupní tarif",
+          "feed_in_tariff_sensor": "Senzor výkupního tarifu"
+        },
+        "data_description": {
+          "tariff_provider": "Vyberte integraci poskytovatele ceny elektřiny.",
+          "price_sensor": "Vyberte entitu senzoru, která poskytuje aktuální cenu elektřiny. Pro Tibber použijte cenový senzor. Pro Octopus vyberte senzor ceny elektřiny. Pro Awattar/Nordpool vyberte senzor spotové ceny.",
+          "cheap_price_threshold": "Cena, pod kterou je elektřina považována za levnou.",
+          "battery_charge_price_threshold": "Cena, pod kterou je povoleno nabíjení baterie ze sítě.",
+          "feed_in_tariff": "Cena za kWh získaná za energii dodanou do sítě.",
+          "feed_in_tariff_sensor": "Volitelný senzor pro dynamický výkupní tarif (přepíše statickou hodnotu)."
+        }
+      },
+      "forecast": {
+        "title": "Solární předpověď",
+        "description": "Aktualizujte konfiguraci solární předpovědi.",
+        "data": {
+          "forecast_provider": "Poskytovatel předpovědi",
+          "forecast_sensor": "Senzor předpovědi",
+          "forecast_tomorrow_sensor": "Senzor předpovědi na zítra (volitelný)",
+          "additional_forecast_sensors": "Další senzory předpovědi",
+          "additional_forecast_tomorrow_sensors": "Další senzory předpovědi na zítra"
+        },
+        "data_description": {
+          "forecast_provider": "Vyberte integraci poskytovatele solární předpovědi.",
+          "forecast_sensor": "Vyberte entitu senzoru poskytující solární předpověď. Pro Solcast vyberte senzor předpovědi, který obsahuje data detailedForecast (např. sensor.solcast_pv_forecast_forecast_today).",
+          "forecast_tomorrow_sensor": "Volitelný senzor pro celkovou zítřejší předpověď (např. sensor.solcast_pv_forecast_forecast_tomorrow). Umožňuje předběžné plánování podle počasí.",
+          "additional_forecast_sensors": "Předpovědi pro další FVE pole. Duplicitní ID entit se započítají pouze jednou.",
+          "additional_forecast_tomorrow_sensors": "Společně se samostatným senzorem na zítra tyto zdroje nahrazují zítřejší část primárních předpovědí."
+        }
+      },
+      "battery": {
+        "title": "Strategie baterie",
+        "description": "Aktualizujte strategii správy baterie.",
+        "data": {
+          "battery_strategy": "Strategie baterie",
+          "battery_target_soc": "Cílový stav nabití (%)",
+          "battery_target_time": "Cílový čas",
+          "allow_grid_charging": "Povolit nabíjení ze sítě",
+          "battery_max_discharge_entity": "Entita max. vybíjecího výkonu baterie",
+          "battery_max_discharge_default": "Výchozí max. vybíjecí výkon (W)",
+          "min_battery_soc": "Minimální SoC baterie (%)",
+          "auto_battery_grid_charge": "Automaticky vynutit nabíjení baterie během oken levného tarifu",
+          "battery_grid_charge_power_w": "Výkon vynuceného nabíjení ze sítě (W)",
+          "grid_charge_engage_min_duration_minutes": "Minimální doba aktivace (min)",
+          "inverter_force_charge_enable_entity": "Entita příkazu vynuceného nabíjení střídače",
+          "inverter_force_charge_enable_engage_value": "Hodnota pro aktivaci (např. 'Forced charge' nebo 'on')",
+          "inverter_force_charge_enable_disengage_value": "Hodnota pro deaktivaci (např. 'Stop (default)' nebo 'off')",
+          "inverter_force_charge_mode_entity": "Entita režimu střídače (volitelná, např. výběr režimu EMS)",
+          "inverter_force_charge_mode_engage_value": "Hodnota režimu pro aktivaci (např. 'Forced mode')",
+          "inverter_force_charge_mode_disengage_value": "Hodnota režimu pro deaktivaci (např. 'Self-consumption mode')",
+          "inverter_force_charge_power_entity": "Entita výkonu vynuceného nabíjení střídače (volitelná, input_number/number)",
+          "dynamic_battery_charge_enabled": "Povolit dynamické nabíjení baterie",
+          "inverter_battery_max_charge_power_entity": "Entita max. nabíjecího výkonu baterie střídače",
+          "battery_max_charge_power_w": "Max. nabíjecí výkon baterie (W)",
+          "battery_trickle_charge_power_w": "Udržovací nabíjecí výkon baterie (W)"
+        },
+        "data_description": {
+          "battery_strategy": "Jak upřednostňovat nabíjení baterie vůči řízení spotřebičů.",
+          "battery_target_soc": "Požadovaná úroveň nabití baterie, které má být dosaženo do cílového času.",
+          "battery_target_time": "Čas, do kterého má baterie dosáhnout cílového SoC.",
+          "allow_grid_charging": "Povolit nabíjení baterie ze sítě během období levného tarifu.",
+          "battery_max_discharge_entity": "Entita pro řízení maximálního vybíjecího výkonu baterie.",
+          "battery_max_discharge_default": "Výchozí maximální vybíjecí výkon, pokud není aktivní žádné přepsání.",
+          "min_battery_soc": "Když SoC baterie klesne pod tento práh, všechny zbytné spotřebiče jsou odpojeny a vybíjení baterie je blokováno. Ponechte prázdné pro vypnutí.",
+          "auto_battery_grid_charge": "Pokud je povoleno, koordinátor automaticky aktivuje režim vynuceného nabíjení během oken levného tarifu.",
+          "battery_grid_charge_power_w": "Cílový nabíjecí výkon ve wattech při vynuceném nabíjení ze sítě.",
+          "grid_charge_engage_min_duration_minutes": "Minimální počet minut, po který musí okno levného tarifu trvat, než se aktivuje vynucené nabíjení.",
+          "inverter_force_charge_enable_entity": "Entita používaná k přepnutí střídače do nebo z režimu vynuceného nabíjení ze sítě (select, switch nebo input_boolean).",
+          "inverter_force_charge_enable_engage_value": "Hodnota zapsaná do aktivační entity pro spuštění vynuceného nabíjení (např. 'Forced charge', 'on').",
+          "inverter_force_charge_enable_disengage_value": "Hodnota zapsaná do aktivační entity pro zastavení vynuceného nabíjení (např. 'Stop (default)', 'off').",
+          "inverter_force_charge_mode_entity": "Volitelná druhá entita pro střídače, které vyžadují samostatný příkaz režimu (např. přepínač režimu EMS).",
+          "inverter_force_charge_mode_engage_value": "Hodnota zapsaná do entity režimu při aktivaci vynuceného nabíjení (např. 'Forced mode').",
+          "inverter_force_charge_mode_disengage_value": "Hodnota zapsaná do entity režimu při deaktivaci vynuceného nabíjení (např. 'Self-consumption mode').",
+          "inverter_force_charge_power_entity": "Volitelná číselná entita pro nastavení cílového výkonu vynuceného nabíjení na střídači.",
+          "dynamic_battery_charge_enabled": "Pokud je povoleno, integrace v každém cyklu zapisuje hodnotu ve wattech do nakonfigurované entity střídače pro omezení/maximalizaci nabíjení baterie na základě křivky z předpovědi a nastaveného měkkého limitu přetoku. Vyžaduje poskytovatele předpovědi, kapacitu baterie, senzor SoC baterie a nastavený limit přetoku. Ve výchozím nastavení vypnuto.",
+          "inverter_battery_max_charge_power_entity": "Zapisovatelná entita HA přijímající watty jako max. nabíjecí výkon baterie. Musí to být entita number nebo input_number. Strategie Nejprve baterie (Battery First) také respektuje její aktuální limit, včetně nuly.",
+          "battery_max_charge_power_w": "Maximální nabíjecí výkon baterie ve wattech. Omezuje také rezervaci strategie Nejprve baterie (Battery First) pod cílovým SoC. Pokud je nastavena entita aktuálního limitu nabíjení, rezervaci dále omezuje; bez zadaného maxima je chráněno pouze aktuálně měřené nabíjení.",
+          "battery_trickle_charge_power_w": "Minimální hodnota, kterou integrace zapisuje při odkladu nabíjení v ranních hodinách. Výchozí 100 W, aby vyhověla hardwaru, který odmítá přesnou hodnotu 0."
+        }
+      },
+      "settings": {
+        "title": "Globální nastavení",
+        "description": "Aktualizujte globální chování, intervaly aktualizací a předvolby oznámení.",
+        "data": {
+          "export_limit": "Limit přetoku (W)",
+          "off_threshold": "Práh pro vypnutí (W)",
+          "controller_interval": "Interval aktualizace kontroléru",
+          "planner_interval": "Interval aktualizace plánovače",
+          "plan_influence": "Režim vlivu plánu",
+          "enable_preemption": "Povolit přednostní vytlačení",
+          "notification_service": "Služba oznámení",
+          "notify_appliance_on": "Oznámit zapnutí spotřebiče",
+          "notify_appliance_off": "Oznámit vypnutí spotřebiče",
+          "notify_daily_summary": "Oznámit denní souhrn",
+          "on_threshold": "Výchozí rezerva pro zapnutí"
+        },
+        "data_description": {
+          "export_limit": "Maximální povolený výkon dodávaný do sítě (0 = bez limitu).",
+          "off_threshold": "Práh vypnutí ve wattech (−500 až +500). Kladné hodnoty zachovávají rezervu přetoku při solárních startech a úpravách proudu.",
+          "controller_interval": "Jak často kontrolér vyhodnocuje a upravuje spotřebiče.",
+          "planner_interval": "Jak často plánovač přepočítává denní rozvrh.",
+          "plan_influence": "Řídí, jak 24hodinový plánovač ovlivňuje rozhodování v reálném čase. 'Light' snižuje prahy zapnutí, když plán očekává přebytky. 'Plan follows' aktivně plánuje spotřebiče podle předpovědi a tarifů. 'None' vypíná vliv plánu (čistě reaktivní řízení).",
+          "enable_preemption": "Pokud je povoleno, optimalizátor může odpojit spotřebiče s nižší prioritou, aby spustil spotřebiče s vyšší prioritou, které nemají dostatek přebytečného výkonu. Vypněte pro jednoduché přidělování pouze podle priority.",
+          "notification_service": "Cílová služba oznámení v HA (např. notify.mobile_app_phone).",
+          "notify_appliance_on": "Odeslat oznámení, když integrace zapne spotřebič.",
+          "notify_appliance_off": "Odeslat oznámení, když integrace vypne spotřebič.",
+          "notify_daily_summary": "Odeslat o půlnoci denní souhrn se statistikami energie.",
+          "on_threshold": "Volitelná globální výchozí hodnota ve wattech. Hodnoty specifické pro spotřebič mají přednost. Prázdné pole ponechá výchozí hodnoty: 200 W pro pevné zátěže, 50 W pro dynamické zátěže."
+        }
+      }
+    },
+    "error": {
+      "invalid_voltage": "Síťové napětí musí být mezi 100 V a 500 V.",
+      "no_grid_sensor": "Musíte nastavit alespoň jeden ze senzorů: senzor přetoku do sítě, kombinovaný senzor odběru/přetoku nebo senzor výkonu zátěže.",
+      "missing_price_sensor": "Pokud je vybrán poskytovatel tarifu, je vyžadován senzor ceny elektřiny.",
+      "missing_forecast_sensor": "Pokud je vybrán poskytovatel předpovědi, je vyžadován senzor předpovědi.",
+      "invalid_soc": "Stav nabití musí být mezi 0 % a 100 %.",
+      "missing_inverter_battery_charge_entity": "Pokud je povoleno dynamické nabíjení baterie, je vyžadována entita max. nabíjecího výkonu baterie střídače.",
+      "missing_battery_max_charge_power": "Pokud je povoleno dynamické nabíjení baterie, je vyžadován max. nabíjecí výkon baterie.",
+      "battery_max_charge_below_trickle": "Max. nabíjecí výkon baterie musí být větší než udržovací nabíjecí výkon.",
+      "missing_export_limit_for_dynamic_charge": "Pokud je povoleno dynamické nabíjení baterie, musí být nastaven limit přetoku."
+    }
+  },
+  "entity": {
+    "number": {
+      "min_daily_runtime": {
+        "name": "Min. denní doba běhu"
+      },
+      "max_daily_runtime": {
+        "name": "Max. denní doba běhu"
+      },
+      "cheap_price_threshold": {
+        "name": "Práh levné elektřiny"
+      },
+      "battery_charge_price_threshold": {
+        "name": "Práh ceny pro nabíjení baterie"
+      }
+    },
+    "switch": {
+      "appliance_paused": {
+        "name": "Pozastaveno"
+      },
+      "allow_grid_supplement": {
+        "name": "Povolit doplňování ze sítě"
+      }
+    }
+  },
+  "selector": {
+    "enable_condition_mode": {
+      "options": {
+        "start_only": "Pouze před spuštěním",
+        "while_running": "Před spuštěním a během provozu"
+      }
+    }
+  }
+}
