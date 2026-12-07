@@ -25,7 +25,8 @@
           "battery_power": "Combined Battery Power Sensor",
           "battery_charge_power": "Battery Charge Power Sensor",
           "battery_discharge_power": "Battery Discharge Power Sensor",
-          "battery_capacity": "Battery Capacity (kWh)"
+          "battery_capacity": "Battery Capacity (kWh)",
+          "grid_import_positive": "Combined sensor reports import as positive"
         },
         "data_description": {
           "pv_power": "Sensor that reports your current PV production (W or kW — automatically converted).",
@@ -36,7 +37,8 @@
           "battery_power": "Combined sensor where positive = charging, negative = discharging (W or kW — automatically converted). Use this OR the separate charge/discharge sensors below.",
           "battery_charge_power": "Sensor that reports battery charging power (W or kW — automatically converted). Use with Battery Discharge Sensor as an alternative to the combined Battery Power Sensor.",
           "battery_discharge_power": "Sensor that reports battery discharging power (W or kW — automatically converted). Use with Battery Charge Sensor as an alternative to the combined Battery Power Sensor.",
-          "battery_capacity": "Total usable battery capacity in kilowatt-hours."
+          "battery_capacity": "Total usable battery capacity in kilowatt-hours.",
+          "grid_import_positive": "Enable if your sensor reads positive during import and negative during export."
         }
       },
       "energy": {
@@ -257,7 +259,14 @@
             "enable_condition_mode": "Condition behavior",
             "start_delay": "Solar start delay",
             "remaining_runtime_entity": "Remaining runtime entity (minutes)",
-            "require_contiguous_runtime": "Require continuous runtime"
+            "require_contiguous_runtime": "Require continuous runtime",
+            "grid_average_enabled": "Average grid power control",
+            "grid_average_start_w": "Export required to turn on (W)",
+            "grid_average_start_minutes": "Turn-on averaging window (min)",
+            "grid_average_stop_w": "Allowed import before turn-off (W)",
+            "grid_average_stop_minutes": "Turn-off averaging window (min)",
+            "grid_average_min_on_minutes": "Minimum on time (min)",
+            "grid_average_min_off_minutes": "Minimum off time (min)"
           },
           "data_description": {
             "switch_interval": "Minimum time between switching this appliance on and off.",
@@ -283,7 +292,10 @@
             "enable_condition_mode": "Start only checks before starting. While running also stops an active appliance if the condition is off or unavailable, including on-only devices. Manual override takes precedence.",
             "start_delay": "Continuously sufficient allocated solar power before starting, in seconds. Tariff-funded operation, deadlines and manual override bypass the delay. Configure gates and delays on dependents, not helper-only devices.",
             "remaining_runtime_entity": "Sensor or number helper reporting minutes still required. Zero completes demand; unknown prevents new starts. Cannot be combined with a positive fixed daily minimum.",
-            "require_contiguous_runtime": "After starting, continue the requested cycle through solar drops. Requires a positive daily maximum; safety limits remain effective."
+            "require_contiguous_runtime": "After starting, continue the requested cycle through solar drops. Requires a positive daily maximum; safety limits remain effective.",
+            "grid_average_enabled": "Switch this appliance using measured net grid power. Requires the combined import/export sensor.",
+            "grid_average_start_w": "Enter the export threshold as a positive value. Equality qualifies for starting.",
+            "grid_average_stop_w": "Switches off only when average import strictly exceeds this limit."
           }
         },
         "reconfigure_basic": {
@@ -365,7 +377,14 @@
             "enable_condition_mode": "Condition behavior",
             "start_delay": "Solar start delay",
             "remaining_runtime_entity": "Remaining runtime entity (minutes)",
-            "require_contiguous_runtime": "Require continuous runtime"
+            "require_contiguous_runtime": "Require continuous runtime",
+            "grid_average_enabled": "Average grid power control",
+            "grid_average_start_w": "Export required to turn on (W)",
+            "grid_average_start_minutes": "Turn-on averaging window (min)",
+            "grid_average_stop_w": "Allowed import before turn-off (W)",
+            "grid_average_stop_minutes": "Turn-off averaging window (min)",
+            "grid_average_min_on_minutes": "Minimum on time (min)",
+            "grid_average_min_off_minutes": "Minimum off time (min)"
           },
           "data_description": {
             "switch_interval": "Minimum time between switching this appliance on and off.",
@@ -391,7 +410,10 @@
             "enable_condition_mode": "Start only checks before starting. While running also stops an active appliance if the condition is off or unavailable, including on-only devices. Manual override takes precedence.",
             "start_delay": "Continuously sufficient allocated solar power before starting, in seconds. Tariff-funded operation, deadlines and manual override bypass the delay. Configure gates and delays on dependents, not helper-only devices.",
             "remaining_runtime_entity": "Sensor or number helper reporting minutes still required. Zero completes demand; unknown prevents new starts. Cannot be combined with a positive fixed daily minimum.",
-            "require_contiguous_runtime": "After starting, continue the requested cycle through solar drops. Requires a positive daily maximum; safety limits remain effective."
+            "require_contiguous_runtime": "After starting, continue the requested cycle through solar drops. Requires a positive daily maximum; safety limits remain effective.",
+            "grid_average_enabled": "Switch this appliance using measured net grid power. Requires the combined import/export sensor.",
+            "grid_average_start_w": "Enter the export threshold as a positive value. Equality qualifies for starting.",
+            "grid_average_stop_w": "Switches off only when average import strictly exceeds this limit."
           }
         }
       },
@@ -410,7 +432,9 @@
         "helper_only_with_gate": "Helper-only appliances cannot have their own enable condition or start delay. Configure these on the dependent appliance.",
         "runtime_source_conflict": "A remaining-runtime entity cannot be combined with a positive fixed minimum.",
         "contiguous_requires_maximum": "Continuous runtime requires a positive daily maximum.",
-        "helper_only_with_runtime": "Helper-only appliances cannot have independent runtime demand."
+        "helper_only_with_runtime": "Helper-only appliances cannot have independent runtime demand.",
+        "grid_average_needs_net_sensor": "Select a combined import/export power sensor in the integration settings first.",
+        "grid_average_incompatible": "Average grid control requires a switchable appliance without dynamic current, on-only mode or appliance dependencies."
       },
       "abort": {
         "reconfigure_successful": "Appliance configuration updated successfully.",
@@ -444,7 +468,8 @@
           "battery_power": "Combined Battery Power Sensor",
           "battery_charge_power": "Battery Charge Power Sensor",
           "battery_discharge_power": "Battery Discharge Power Sensor",
-          "battery_capacity": "Battery Capacity (kWh)"
+          "battery_capacity": "Battery Capacity (kWh)",
+          "grid_import_positive": "Combined sensor reports import as positive"
         },
         "data_description": {
           "pv_power": "Sensor that reports your current PV production (W or kW — automatically converted).",
@@ -455,7 +480,8 @@
           "battery_power": "Combined sensor where positive = charging, negative = discharging (W or kW — automatically converted). Use this OR the separate charge/discharge sensors below.",
           "battery_charge_power": "Sensor that reports battery charging power (W or kW — automatically converted). Use with Battery Discharge Sensor as an alternative to the combined Battery Power Sensor.",
           "battery_discharge_power": "Sensor that reports battery discharging power (W or kW — automatically converted). Use with Battery Charge Sensor as an alternative to the combined Battery Power Sensor.",
-          "battery_capacity": "Total usable battery capacity in kilowatt-hours."
+          "battery_capacity": "Total usable battery capacity in kilowatt-hours.",
+          "grid_import_positive": "Enable if your sensor reads positive during import and negative during export."
         }
       },
       "energy": {

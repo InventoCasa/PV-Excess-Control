@@ -122,6 +122,13 @@ class ApplianceConfig:
     phase_count_entity: str | None = None
     remaining_runtime_entity: str | None = None
     require_contiguous_runtime: bool = False
+    grid_average_enabled: bool = False
+    grid_average_start_w: float = 1500
+    grid_average_start_minutes: float = 15
+    grid_average_stop_w: float = 0
+    grid_average_stop_minutes: float = 15
+    grid_average_min_on_minutes: float = 0
+    grid_average_min_off_minutes: float = 0
 
 
 @dataclass
@@ -142,6 +149,8 @@ class ApplianceState:
     enable_condition: bool | None = True
     solar_start_elapsed: float = 0.0
     remaining_runtime_minutes: float | None = None
+    actuator_available: bool = True
+    seconds_in_actuator_state: float = 0
 
 
 def runtime_demand_seconds(config: ApplianceConfig, state: ApplianceState) -> float | None:
@@ -295,6 +304,7 @@ class ControlDecision:
     uses_grid_supplement: bool = False
     grid_supplement_watts: float = 0.0
     solar_start_qualified: bool = False
+    hold_state: bool = False
 
 
 @dataclass(frozen=True)

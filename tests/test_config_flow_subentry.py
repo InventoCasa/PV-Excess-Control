@@ -1137,3 +1137,25 @@ class TestCheapGridTargetCurrent:
         assert result["type"] == "form"
         assert result["step_id"] == "current"
         assert CONF_CHEAP_GRID_TARGET_CURRENT in result["errors"]
+
+@pytest.mark.parametrize(("sensor", "dynamic", "expected"), [
+    (None, False, "grid_average_needs_net_sensor"),
+    ("sensor.grid", True, "grid_average_incompatible"),
+    ("sensor.grid", False, None),
+])
+async def test_average_grid_mode_constraints(sensor, dynamic, expected):
+    from types import SimpleNamespace
+    from unittest.mock import MagicMock
+
+    flow = _make_subentry_flow()
+    flow.handler = ("entry", "appliance")
+    entry = SimpleNamespace(data={"import_export_power": sensor}, subentries={})
+    flow.hass = MagicMock()
+    flow.hass.config_entries.async_get_entry.return_value = entry
+    flow._data = {CONF_DYNAMIC_CURRENT: dynamic, CONF_APPLIANCE_NAME: "Heat Pump"}
+    result = await flow.async_step_constraints(user_input={"grid_average_enabled": True})
+
+    if expected is not None:
+        assert result["errors"]["grid_average_enabled"] == expected
+    else:
+        assert result["data"]["grid_average_enabled"] is True

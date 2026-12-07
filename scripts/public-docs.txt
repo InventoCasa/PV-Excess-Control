@@ -22,6 +22,7 @@ docs/features/battery-management.md
 docs/features/dynamic-current.md
 docs/features/ev-charging.md
 docs/features/export-limiting.md
+docs/features/grid-power-average.md
 docs/features/notifications.md
 docs/features/tariff-optimization.md
 docs/features/weather-preplanning.md

@@ -88,6 +88,8 @@ Siehe die [vollständige Dokumentation](docs/) für detaillierte Anleitungen (nu
 
 ## Dokumentation
 
+- [Durchschnittssteuerung der Netzleistung](docs/features/grid-power-average.md)
+
 - [Installationsanleitung](docs/installation.md)
 - [Konfiguration](docs/configuration/)
   - [Ersteinrichtung](docs/configuration/initial-setup.md)

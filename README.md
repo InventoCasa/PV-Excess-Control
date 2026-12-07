@@ -89,6 +89,8 @@ See the [full documentation](docs/) for detailed setup guides.
 
 ## Documentation
 
+- [Average grid power control](docs/features/grid-power-average.md)
+
 - [Installation Guide](docs/installation.md)
 - [Configuration](docs/configuration/)
   - [Initial Setup](docs/configuration/initial-setup.md)

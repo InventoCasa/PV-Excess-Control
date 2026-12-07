@@ -21,6 +21,7 @@ from custom_components.pv_excess_control.const import (
     DEFAULT_OFF_THRESHOLD,
     DEFAULT_ON_THRESHOLD,
 )
+from custom_components.pv_excess_control.grid_average import GridSample, grid_power_average
 from custom_components.pv_excess_control.models import (
     Action,
     ApplianceConfig,
@@ -99,6 +100,9 @@ class Optimizer:
         min_battery_soc: float | None = None,
         force_charge: bool = False,
         auto_grid_charge_engaged: bool = False,
+        *,
+        grid_history: list[GridSample] | None = None,
+        max_grid_gap: float = 0,
     ) -> OptimizerResult:
         """Run the optimization cycle and return decisions.
 
@@ -108,6 +112,11 @@ class Optimizer:
         Phase 3:   SHED - reduce/turn off lowest priority when over-budget
         Phase 4:   BATTERY DISCHARGE PROTECTION - limit discharge for big consumers
         """
+        grid_appliances = sorted(
+            (app for app in appliances if app.grid_average_enabled),
+            key=lambda app: (app.priority, app.id),
+        )
+        appliances = [app for app in appliances if not app.grid_average_enabled]
         self._plan_influence = plan_influence
         self._grid_allowed_ids = {a.id for a in appliances if self._grid_allowed(a, tariff)}
 
@@ -158,6 +167,9 @@ class Optimizer:
                 min_battery_soc=min_battery_soc,
                 force_charge=force_charge,
                 auto_grid_charge_engaged=auto_grid_charge_engaged,
+                grid_appliances=grid_appliances,
+                grid_history=grid_history,
+                max_grid_gap=max_grid_gap,
             )
 
         # Pre-compute per-appliance averaged excess for those with custom windows.
@@ -260,8 +272,11 @@ class Optimizer:
         )
 
         # Phase 4: BATTERY DISCHARGE PROTECTION
+        decisions.extend(self._average_grid_decisions(
+            grid_appliances, state_by_id, decisions, grid_history, max_grid_gap,
+        ))
         battery_action = self._battery_discharge_protection(
-            decisions, sorted_appliances,
+            decisions, sorted_appliances + grid_appliances,
             battery_soc=power_state.battery_soc,
             min_battery_soc=min_battery_soc,
             force_charge=force_charge,
@@ -674,6 +689,9 @@ class Optimizer:
         *,
         force_charge: bool = False,
         auto_grid_charge_engaged: bool = False,
+        grid_appliances: list[ApplianceConfig] | None = None,
+        grid_history: list[GridSample] | None = None,
+        max_grid_gap: float = 0,
     ) -> OptimizerResult:
         """Run safety checks and Phase 4 only; skip Phase 2/2.5/3.
 
@@ -719,8 +737,12 @@ class Optimizer:
                     overrides_plan=False,
                 ))
 
+        grid_appliances = grid_appliances or []
+        decisions.extend(self._average_grid_decisions(
+            grid_appliances, state_by_id, decisions, grid_history, max_grid_gap,
+        ))
         battery_action = self._battery_discharge_protection(
-            decisions, sorted_appliances,
+            decisions, sorted_appliances + grid_appliances,
             battery_soc=power_state.battery_soc,
             min_battery_soc=min_battery_soc,
             force_charge=force_charge,
@@ -735,6 +757,64 @@ class Optimizer:
             decisions=decisions,
             battery_discharge_action=battery_action,
         )
+
+    def _average_grid_decisions(
+        self,
+        appliances: list[ApplianceConfig],
+        states: dict[str, ApplianceState],
+        existing_decisions: list[ControlDecision],
+        history: list[GridSample] | None,
+        max_gap: float,
+    ) -> list[ControlDecision]:
+        """Run switch control independently of allocation and planning."""
+        if not appliances:
+            return []
+        start_used = any(
+            decision.action in (Action.ON, Action.SET_CURRENT)
+            and decision.appliance_id in states
+            and not states[decision.appliance_id].is_on
+            for decision in existing_decisions
+        )
+        decisions: list[ControlDecision] = []
+        averages: dict[float, float | None] = {}
+        for app in appliances:
+            state = states.get(app.id)
+            if state is None or not state.actuator_available:
+                continue
+            safety = self._apply_safety_rules(app, state, decisions, states)
+            if safety is not None:
+                decision, _ = safety
+                decisions.append(decision)
+                if decision.action in (Action.ON, Action.SET_CURRENT) and not state.is_on:
+                    start_used = True
+                continue
+
+            minutes = app.grid_average_stop_minutes if state.is_on else app.grid_average_start_minutes
+            if minutes not in averages:
+                averages[minutes] = grid_power_average(history or [], minutes * 60, max_gap)
+            average = averages[minutes]
+            action = Action.ON if state.is_on else Action.IDLE
+            reason = "Waiting for a complete net grid power window"
+            if average is not None:
+                reason = f"Net grid power average: {average:g} W over {minutes:g} min"
+                if state.is_on:
+                    if (
+                        average > app.grid_average_stop_w
+                        and state.seconds_in_actuator_state >= app.grid_average_min_on_minutes * 60
+                    ):
+                        action = Action.OFF
+                elif (
+                    not start_used
+                    and average <= -app.grid_average_start_w
+                    and state.seconds_in_actuator_state >= app.grid_average_min_off_minutes * 60
+                ):
+                    action = Action.ON
+                    start_used = True
+            decisions.append(ControlDecision(
+                app.id, action, None, reason, False, bypasses_cooldown=True,
+                hold_state=state.is_on and action == Action.ON,
+            ))
+        return decisions
 
     def _grid_allowed(self, appliance: ApplianceConfig, tariff: TariffInfo) -> bool:
         """Grid permission includes cheap tariffs and the existing opportunity rule."""
