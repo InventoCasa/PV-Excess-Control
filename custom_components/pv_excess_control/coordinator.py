@@ -150,6 +150,7 @@ from .models import (
 from .analytics import AnalyticsTracker
 from .inverter_control import InverterGridChargeController
 from .notifications import NotificationManager
+from .grid_average import GridSample
 from .optimizer import Optimizer, recent_power_history
 from .planner import Planner
 
@@ -932,6 +933,20 @@ class PvExcessCoordinator(DataUpdateCoordinator[dict[str, Any]]):
 
         # 2. Retain the maximum supported time window, with a sample safety cap.
         self.power_history.append(power_state)
+        grid_watts = None
+        if (
+            self.config_entry.data.get(CONF_IMPORT_EXPORT)
+            and power_state.grid_import is not None
+            and power_state.grid_export is not None
+        ):
+            grid_watts = power_state.grid_import - power_state.grid_export
+        grid_history: list[GridSample] = getattr(self, "_grid_history", [])
+        max_grid_gap = self.update_interval.total_seconds() * 2
+        grid_history.append((power_state.timestamp, grid_watts))
+        self._grid_history = [
+            sample for sample in grid_history
+            if (power_state.timestamp - sample[0]).total_seconds() <= MAX_AVERAGING_WINDOW + max_grid_gap
+        ][-MAX_HISTORY_SIZE:]
         self.power_history = recent_power_history(
             self.power_history, MAX_AVERAGING_WINDOW, power_state.timestamp,
         )[-MAX_HISTORY_SIZE:]
@@ -1062,6 +1077,9 @@ class PvExcessCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         min_battery_soc = self.config_entry.data.get(CONF_MIN_BATTERY_SOC)
 
         # 8. Run optimizer
+        grid_options = {}
+        if any(config.grid_average_enabled for config in appliance_configs):
+            grid_options = {"grid_history": self._grid_history, "max_grid_gap": max_grid_gap}
         try:
             result = self.optimizer.optimize(
                 power_state=power_state_for_optimizer,
@@ -1074,6 +1092,7 @@ class PvExcessCoordinator(DataUpdateCoordinator[dict[str, Any]]):
                 min_battery_soc=min_battery_soc,
                 force_charge=self.force_charge,
                 auto_grid_charge_engaged=self._grid_charge_engaged,
+                **grid_options,
             )
         except Exception as err:
             _LOGGER.error("Optimizer error: %s", err)
@@ -1252,6 +1271,8 @@ class PvExcessCoordinator(DataUpdateCoordinator[dict[str, Any]]):
             combined = _parse_sensor_float(
                 self.hass, import_export_entity, power=True,
             )
+            if combined is not None and data.get("grid_import_positive", False):
+                combined = -combined
             self._track_sensor_availability(import_export_entity, combined)
             if combined is None:
                 grid_export = None
@@ -1515,6 +1536,13 @@ class PvExcessCoordinator(DataUpdateCoordinator[dict[str, Any]]):
                 cheap_grid_target_current=sub_data.get(CONF_CHEAP_GRID_TARGET_CURRENT),
                 cheap_price_threshold=sub_data.get(CONF_CHEAP_PRICE_THRESHOLD),
                 averaging_window=sub_data.get(CONF_AVERAGING_WINDOW),
+                grid_average_enabled=sub_data.get("grid_average_enabled", False),
+                grid_average_start_w=sub_data.get("grid_average_start_w", 1500),
+                grid_average_start_minutes=sub_data.get("grid_average_start_minutes", 15),
+                grid_average_stop_w=sub_data.get("grid_average_stop_w", 0),
+                grid_average_stop_minutes=sub_data.get("grid_average_stop_minutes", 15),
+                grid_average_min_on_minutes=sub_data.get("grid_average_min_on_minutes", 0),
+                grid_average_min_off_minutes=sub_data.get("grid_average_min_off_minutes", 0),
                 requires_appliance=sub_data.get(CONF_REQUIRES_APPLIANCE),
                 helper_only=sub_data.get(CONF_HELPER_ONLY, False),
                 protect_from_preemption=sub_data.get(CONF_PROTECT_FROM_PREEMPTION, False),
@@ -1680,6 +1708,13 @@ class PvExcessCoordinator(DataUpdateCoordinator[dict[str, Any]]):
                 runtime_today=runtime_today,
                 energy_today=energy_today,
                 last_state_change=last_state_change,
+                actuator_available=(entity_state is not None and entity_state.state not in _UNAVAILABLE_STATES),
+                seconds_in_actuator_state=(
+                    (dt_util.utcnow() - entity_state.last_changed).total_seconds()
+                    if config.grid_average_enabled
+                    and isinstance(getattr(entity_state, "last_changed", None), datetime)
+                    else 0
+                ),
                 ev_connected=ev_connected,
                 ev_soc=ev_soc,
                 activations_today=self._activations_today.get(config.id, 0),
@@ -1771,7 +1806,9 @@ class PvExcessCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         except Exception as err:
             _LOGGER.warning("Planner: tariff provider error, using defaults: %s", err)
             tariff_info = TariffInfo(current_price=float("inf"), feed_in_tariff=0.0, cheap_price_threshold=0.0, battery_charge_price_threshold=0.0)
-        appliance_configs = self._get_appliance_configs()
+        appliance_configs = [
+            config for config in self._get_appliance_configs() if not config.grid_average_enabled
+        ]
 
         # Battery config
         battery_config = self._get_battery_config()
@@ -1869,7 +1906,7 @@ class PvExcessCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         sorted_decisions = sorted(result.decisions, key=_dep_sort_key)
 
         for decision in sorted_decisions:
-            if decision.action == Action.IDLE:
+            if decision.action == Action.IDLE or decision.hold_state:
                 continue
 
             # A pause relinquishes automatic control; an explicit override still acts.
@@ -2341,6 +2378,13 @@ class PvExcessCoordinator(DataUpdateCoordinator[dict[str, Any]]):
             cheap_grid_target_current=sub_data.get(CONF_CHEAP_GRID_TARGET_CURRENT),
             cheap_price_threshold=sub_data.get(CONF_CHEAP_PRICE_THRESHOLD),
             averaging_window=sub_data.get(CONF_AVERAGING_WINDOW),
+            grid_average_enabled=sub_data.get("grid_average_enabled", False),
+            grid_average_start_w=sub_data.get("grid_average_start_w", 1500),
+            grid_average_start_minutes=sub_data.get("grid_average_start_minutes", 15),
+            grid_average_stop_w=sub_data.get("grid_average_stop_w", 0),
+            grid_average_stop_minutes=sub_data.get("grid_average_stop_minutes", 15),
+            grid_average_min_on_minutes=sub_data.get("grid_average_min_on_minutes", 0),
+            grid_average_min_off_minutes=sub_data.get("grid_average_min_off_minutes", 0),
             requires_appliance=sub_data.get(CONF_REQUIRES_APPLIANCE),
             helper_only=sub_data.get(CONF_HELPER_ONLY, False),
             protect_from_preemption=sub_data.get(CONF_PROTECT_FROM_PREEMPTION, False),

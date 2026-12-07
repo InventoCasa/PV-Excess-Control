@@ -378,13 +378,54 @@ def _appliance_current_schema(defaults: dict[str, Any] | None = None) -> vol.Sch
     )
 
 
+def _validate_grid_average(
+    entry: config_entries.ConfigEntry | None,
+    appliance: dict[str, Any],
+    constraints: dict[str, Any],
+    appliance_id: str | None,
+) -> str | None:
+    if not constraints.get("grid_average_enabled"):
+        return None
+    if entry is None or not entry.data.get(CONF_IMPORT_EXPORT):
+        return "grid_average_needs_net_sensor"
+    is_dependency = appliance_id is not None and any(
+        subentry.data.get(CONF_REQUIRES_APPLIANCE) == appliance_id
+        for subentry in entry.subentries.values()
+    )
+    if (
+        appliance.get(CONF_DYNAMIC_CURRENT)
+        or constraints.get(CONF_ON_ONLY)
+        or constraints.get(CONF_HELPER_ONLY)
+        or constraints.get(CONF_REQUIRES_APPLIANCE)
+        or is_dependency
+    ):
+        return "grid_average_incompatible"
+    return None
+
+
 def _appliance_constraints_schema(
     defaults: dict[str, Any] | None = None,
     available_appliances: dict[str, str] | None = None,
 ) -> vol.Schema:
     """Build schema for constraints + grid supplement + big consumer step."""
     d = defaults or {}
+    grid_average_numbers = (
+        ("grid_average_start_w", 1500, 0, 100000, "W"),
+        ("grid_average_start_minutes", 15, 1, 30, "min"),
+        ("grid_average_stop_w", 0, 0, 100000, "W"),
+        ("grid_average_stop_minutes", 15, 1, 30, "min"),
+        ("grid_average_min_on_minutes", 0, 0, 1440, "min"),
+        ("grid_average_min_off_minutes", 0, 0, 1440, "min"),
+    )
     schema_dict: dict[vol.Marker, Any] = {
+        vol.Optional("grid_average_enabled", default=d.get("grid_average_enabled", False)): BooleanSelector(),
+        **{
+            vol.Optional(key, default=d.get(key, default)): NumberSelector(
+                NumberSelectorConfig(min=minimum, max=maximum, step=1,
+                                     unit_of_measurement=unit, mode=NumberSelectorMode.BOX)
+            )
+            for key, default, minimum, maximum, unit in grid_average_numbers
+        },
         vol.Optional("enable_condition_entity", description={"suggested_value": d.get("enable_condition_entity")}): EntitySelector(EntitySelectorConfig(domain=["binary_sensor", "input_boolean"])),
         vol.Optional("enable_condition_mode", default=d.get("enable_condition_mode", "start_only")): SelectSelector(SelectSelectorConfig(options=["start_only", "while_running"], translation_key="enable_condition_mode", mode=SelectSelectorMode.DROPDOWN)),
         vol.Optional("start_delay", default=d.get("start_delay", 0)): NumberSelector(NumberSelectorConfig(min=0, max=3600, step=1, unit_of_measurement="s", mode=NumberSelectorMode.BOX)),
@@ -570,6 +611,7 @@ def _sensor_schema(
         vol.Required(CONF_PV_POWER, description={"suggested_value": d.get(CONF_PV_POWER)}): SENSOR_ENTITY_SELECTOR,
         vol.Optional(CONF_GRID_EXPORT, description={"suggested_value": d.get(CONF_GRID_EXPORT)}): SENSOR_ENTITY_SELECTOR,
         vol.Optional(CONF_IMPORT_EXPORT, description={"suggested_value": d.get(CONF_IMPORT_EXPORT)}): SENSOR_ENTITY_SELECTOR,
+        vol.Optional("grid_import_positive", default=d.get("grid_import_positive", False)): BooleanSelector(),
         vol.Optional(CONF_LOAD_POWER, description={"suggested_value": d.get(CONF_LOAD_POWER)}): SENSOR_ENTITY_SELECTOR,
     }
 
@@ -1654,6 +1696,12 @@ class ApplianceSubentryFlowHandler(_SubentryBase):  # type: ignore[misc]
             if user_input.get(CONF_REQUIRES_APPLIANCE) == "":
                 user_input.pop(CONF_REQUIRES_APPLIANCE, None)
 
+            grid_error = _validate_grid_average(
+                entry, self._data, user_input, getattr(self, "_subentry_id", None),
+            )
+            if grid_error:
+                errors["grid_average_enabled"] = grid_error
+
             # Circular dependency check (only when we know our own subentry ID)
             req = user_input.get(CONF_REQUIRES_APPLIANCE)
             my_id = getattr(self, "_subentry_id", None)
@@ -1661,6 +1709,9 @@ class ApplianceSubentryFlowHandler(_SubentryBase):  # type: ignore[misc]
                 req_sub = getattr(entry, "subentries", {}).get(req)
                 if req_sub and req_sub.data.get(CONF_REQUIRES_APPLIANCE) == my_id:
                     errors[CONF_REQUIRES_APPLIANCE] = "circular_dependency"
+            if req and entry and (req_sub := entry.subentries.get(req)):
+                if req_sub.data.get("grid_average_enabled"):
+                    errors[CONF_REQUIRES_APPLIANCE] = "grid_average_incompatible"
 
             # Helper-only + requires_appliance is forbidden — chained
             # helpers are out of scope for v1 (see design spec).
@@ -1843,6 +1894,12 @@ class ApplianceSubentryFlowHandler(_SubentryBase):  # type: ignore[misc]
             if user_input.get(CONF_REQUIRES_APPLIANCE) == "":
                 user_input.pop(CONF_REQUIRES_APPLIANCE, None)
 
+            grid_error = _validate_grid_average(
+                entry, self._data, user_input, getattr(self, "_subentry_id", None),
+            )
+            if grid_error:
+                errors["grid_average_enabled"] = grid_error
+
             # Circular dependency check (only when we know our own subentry ID)
             req = user_input.get(CONF_REQUIRES_APPLIANCE)
             my_id = getattr(self, "_subentry_id", None)
@@ -1850,6 +1907,9 @@ class ApplianceSubentryFlowHandler(_SubentryBase):  # type: ignore[misc]
                 req_sub = getattr(entry, "subentries", {}).get(req)
                 if req_sub and req_sub.data.get(CONF_REQUIRES_APPLIANCE) == my_id:
                     errors[CONF_REQUIRES_APPLIANCE] = "circular_dependency"
+            if req and entry and (req_sub := entry.subentries.get(req)):
+                if req_sub.data.get("grid_average_enabled"):
+                    errors[CONF_REQUIRES_APPLIANCE] = "grid_average_incompatible"
 
             # Helper-only + requires_appliance is forbidden — chained
             # helpers are out of scope for v1 (see design spec).

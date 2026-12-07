@@ -50,14 +50,24 @@
             "enable_condition_mode": "Verhalten der Freigabebedingung",
             "start_delay": "Verzögerung für Solarstarts",
             "remaining_runtime_entity": "Restlaufzeit-Entity (Minuten)",
-            "require_contiguous_runtime": "Zusammenhängende Laufzeit erforderlich"
+            "require_contiguous_runtime": "Zusammenhängende Laufzeit erforderlich",
+            "grid_average_enabled": "Durchschnittssteuerung der Netzleistung",
+            "grid_average_start_w": "Einspeiseschwelle zum Einschalten (W)",
+            "grid_average_start_minutes": "Mittelungsfenster zum Einschalten (min)",
+            "grid_average_stop_w": "Erlaubter Netzbezug vor dem Ausschalten (W)",
+            "grid_average_stop_minutes": "Mittelungsfenster zum Ausschalten (min)",
+            "grid_average_min_on_minutes": "Mindestlaufzeit (min)",
+            "grid_average_min_off_minutes": "Mindestpause (min)"
           },
           "data_description": {
             "enable_condition_entity": "Optionaler Binärsensor oder Eingabe-Schalter. Aus oder unbekannt verhindert automatische Starts.",
             "enable_condition_mode": "Nur vor dem Start oder zusätzlich während des Betriebs prüfen. Im zweiten Modus wird bei fehlender Freigabe auch ein bereits laufender Nur-Einschalten-Verbraucher gestoppt. Manuelle Übersteuerung hat Vorrang.",
             "start_delay": "Sekunden mit durchgehend ausreichend zugeteilter Solarleistung vor dem Start. Günstiger Netzstrom, zwingende Laufzeitfristen und manuelle Übersteuerung umgehen die Verzögerung. Bei Hilfsgeräten diese Einstellung am abhängigen Verbraucher vornehmen.",
             "remaining_runtime_entity": "Sensor oder Zahlen-Helper mit noch benötigten Minuten. Null beendet den Bedarf, unbekannt verhindert neue Starts. Nicht mit positivem festem Tagesminimum kombinierbar.",
-            "require_contiguous_runtime": "Begonnenen Bedarf auch bei sinkender Solarleistung fortsetzen. Erfordert ein positives Tagesmaximum; Sicherheitsgrenzen bleiben wirksam."
+            "require_contiguous_runtime": "Begonnenen Bedarf auch bei sinkender Solarleistung fortsetzen. Erfordert ein positives Tagesmaximum; Sicherheitsgrenzen bleiben wirksam.",
+            "grid_average_enabled": "Schaltet diesen Verbraucher anhand der gemessenen Netzleistung. Erfordert den kombinierten Netzbezug-/Einspeisesensor.",
+            "grid_average_start_w": "Einspeiseschwelle als positiven Wert eingeben. Bei Gleichheit ist die Einschaltbedingung erfüllt.",
+            "grid_average_stop_w": "Schaltet aus, sobald der durchschnittliche Netzbezug diesen Grenzwert überschreitet."
           }
         },
         "reconfigure_constraints": {
@@ -66,19 +76,31 @@
             "enable_condition_mode": "Verhalten der Freigabebedingung",
             "start_delay": "Verzögerung für Solarstarts",
             "remaining_runtime_entity": "Restlaufzeit-Entity (Minuten)",
-            "require_contiguous_runtime": "Zusammenhängende Laufzeit erforderlich"
+            "require_contiguous_runtime": "Zusammenhängende Laufzeit erforderlich",
+            "grid_average_enabled": "Durchschnittssteuerung der Netzleistung",
+            "grid_average_start_w": "Einspeiseschwelle zum Einschalten (W)",
+            "grid_average_start_minutes": "Mittelungsfenster zum Einschalten (min)",
+            "grid_average_stop_w": "Erlaubter Netzbezug vor dem Ausschalten (W)",
+            "grid_average_stop_minutes": "Mittelungsfenster zum Ausschalten (min)",
+            "grid_average_min_on_minutes": "Mindestlaufzeit (min)",
+            "grid_average_min_off_minutes": "Mindestpause (min)"
           },
           "data_description": {
             "enable_condition_entity": "Optionaler Binärsensor oder Eingabe-Schalter. Aus oder unbekannt verhindert automatische Starts.",
             "enable_condition_mode": "Nur vor dem Start oder zusätzlich während des Betriebs prüfen. Im zweiten Modus wird bei fehlender Freigabe auch ein bereits laufender Nur-Einschalten-Verbraucher gestoppt. Manuelle Übersteuerung hat Vorrang.",
             "start_delay": "Sekunden mit durchgehend ausreichend zugeteilter Solarleistung vor dem Start. Günstiger Netzstrom, zwingende Laufzeitfristen und manuelle Übersteuerung umgehen die Verzögerung. Bei Hilfsgeräten diese Einstellung am abhängigen Verbraucher vornehmen.",
             "remaining_runtime_entity": "Sensor oder Zahlen-Helper mit noch benötigten Minuten. Null beendet den Bedarf, unbekannt verhindert neue Starts. Nicht mit positivem festem Tagesminimum kombinierbar.",
-            "require_contiguous_runtime": "Begonnenen Bedarf auch bei sinkender Solarleistung fortsetzen. Erfordert ein positives Tagesmaximum; Sicherheitsgrenzen bleiben wirksam."
+            "require_contiguous_runtime": "Begonnenen Bedarf auch bei sinkender Solarleistung fortsetzen. Erfordert ein positives Tagesmaximum; Sicherheitsgrenzen bleiben wirksam.",
+            "grid_average_enabled": "Schaltet diesen Verbraucher anhand der gemessenen Netzleistung. Erfordert den kombinierten Netzbezug-/Einspeisesensor.",
+            "grid_average_start_w": "Einspeiseschwelle als positiven Wert eingeben. Bei Gleichheit ist die Einschaltbedingung erfüllt.",
+            "grid_average_stop_w": "Schaltet aus, sobald der durchschnittliche Netzbezug diesen Grenzwert überschreitet."
           }
         }
       },
       "error": {
-        "helper_only_with_gate": "Hilfsgeräte dürfen keine eigene Freigabebedingung oder Startverzögerung haben. Am abhängigen Verbraucher konfigurieren."
+        "helper_only_with_gate": "Hilfsgeräte dürfen keine eigene Freigabebedingung oder Startverzögerung haben. Am abhängigen Verbraucher konfigurieren.",
+        "grid_average_needs_net_sensor": "Konfiguriere zuerst einen kombinierten Netzbezug-/Einspeisesensor in der Integration.",
+        "grid_average_incompatible": "Die Durchschnittssteuerung erfordert einen schaltbaren Verbraucher ohne dynamische Stromregelung, Nur-Einschalten-Modus oder Geräteabhängigkeiten."
       }
     }
   },
@@ -103,6 +125,14 @@
           "additional_forecast_sensors": "Prognosen separater PV-Flächen. Doppelte Entity-IDs zählen nur einmal; keinen bereits enthaltenen Summensensor ergänzen.",
           "additional_forecast_tomorrow_sensors": "Diese Quellen und der einzelne Morgen-Sensor ersetzen gemeinsam den morgigen Anteil der primären Prognosen. Alle morgigen Flächen angeben."
         }
+      },
+      "sensors": {
+        "data": {
+          "grid_import_positive": "Kombinierter Sensor meldet Netzbezug positiv"
+        },
+        "data_description": {
+          "grid_import_positive": "Aktivieren, wenn der Sensor bei Netzbezug positiv und bei Einspeisung negativ misst."
+        }
       }
     }
   },
@@ -126,6 +156,14 @@
         "data_description": {
           "additional_forecast_sensors": "Prognosen separater PV-Flächen. Doppelte Entity-IDs zählen nur einmal; keinen bereits enthaltenen Summensensor ergänzen.",
           "additional_forecast_tomorrow_sensors": "Diese Quellen und der einzelne Morgen-Sensor ersetzen gemeinsam den morgigen Anteil der primären Prognosen. Alle morgigen Flächen angeben."
+        }
+      },
+      "sensors": {
+        "data": {
+          "grid_import_positive": "Kombinierter Sensor meldet Netzbezug positiv"
+        },
+        "data_description": {
+          "grid_import_positive": "Aktivieren, wenn der Sensor bei Netzbezug positiv und bei Einspeisung negativ misst."
         }
       }
     }
