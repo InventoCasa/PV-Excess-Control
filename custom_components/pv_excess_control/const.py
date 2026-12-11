@@ -107,6 +107,7 @@ class ReasonKey(StrEnum):
     translation files). Decisions without a key fall back to ``reason``.
     """
     MAX_DAILY_RUNTIME = "max_daily_runtime"
+    MAX_DAILY_ACTIVATIONS = "max_daily_activations"
     MANUAL_OVERRIDE = "manual_override"
     MANUAL_OVERRIDE_MAX_CURRENT = "manual_override_max_current"
     HELPER_DEPENDENT_RUNNING = "helper_dependent_running"
@@ -120,6 +121,7 @@ class ReasonKey(StrEnum):
     STARTED_AS_DEPENDENCY = "started_as_dependency"
     STARTED_AS_DEPENDENCY_PREEMPTION = "started_as_dependency_preemption"
     EXCESS_AVAILABLE = "excess_available"
+    INSUFFICIENT_EXCESS = "insufficient_excess"
     DEADLINE_MUST_RUN = "deadline_must_run"
     DEADLINE_MUST_RUN_TOMORROW = "deadline_must_run_tomorrow"
     DYNAMIC_CURRENT_SET = "dynamic_current_set"

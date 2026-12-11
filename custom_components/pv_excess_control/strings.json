@@ -661,7 +661,9 @@
       "preemption_dynamic_current": "Preemption: dynamic current at {current}A ({power}W)",
       "preemption_started": "Preemption: started after shedding lower-priority appliances",
       "shed_insufficient_excess": "Shed: insufficient excess (priority {priority})",
-      "battery_soc_protection": "Battery SoC protection: {soc}% < {min_soc}%"
+      "battery_soc_protection": "Battery SoC protection: {soc}% < {min_soc}%",
+      "max_daily_activations": "Max daily activations reached ({count}/{max_count})",
+      "insufficient_excess": "Insufficient excess ({available}W < {needed}W needed)"
     }
   }
 }

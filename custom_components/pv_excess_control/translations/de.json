@@ -170,7 +170,9 @@
       "preemption_dynamic_current": "Vorrangregelung: dynamischer Strom {current} A ({power} W)",
       "preemption_started": "Vorrangregelung: gestartet, nachdem Geräte mit niedrigerer Priorität abgeschaltet wurden",
       "shed_insufficient_excess": "abgeschaltet: zu wenig Überschuss (Priorität {priority})",
-      "battery_soc_protection": "Akkuschutz: Ladestand {soc} % < {min_soc} %"
+      "battery_soc_protection": "Akkuschutz: Ladestand {soc} % < {min_soc} %",
+      "max_daily_activations": "maximale Anzahl Einschaltungen pro Tag erreicht ({count}/{max_count})",
+      "insufficient_excess": "zu wenig Überschuss ({available} W < {needed} W benötigt)"
     }
   }
 }
