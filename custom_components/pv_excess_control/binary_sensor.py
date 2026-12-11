@@ -69,7 +69,7 @@ class ExcessAvailableBinarySensor(_PvExcessBinarySensorBase):
     flickering from brief battery-to-grid exports or transient spikes.
     """
 
-    _attr_name = "Excess Available"
+    _attr_translation_key = "excess_available"
     _attr_icon = "mdi:solar-power"
 
     def __init__(self, coordinator: PvExcessCoordinator) -> None:
@@ -115,7 +115,7 @@ class ApplianceActiveBinarySensor(_PvExcessBinarySensorBase):
         super().__init__(coordinator)
         self._appliance_id = appliance_id
         self._appliance_name = appliance_name
-        self._attr_name = "Active"
+        self._attr_translation_key = "appliance_active"
         self._attr_unique_id = (
             f"{coordinator.config_entry.entry_id}_{appliance_id}_active"
         )

@@ -295,6 +295,11 @@ class ControlDecision:
     uses_grid_supplement: bool = False
     grid_supplement_watts: float = 0.0
     solar_start_qualified: bool = False
+    # Optional translation key (const.ReasonKey) plus pre-formatted
+    # placeholder values for ``reason``. Used only for user-facing
+    # notifications; ``reason`` stays the canonical English text.
+    reason_key: str | None = None
+    reason_params: dict[str, str] | None = field(default=None, compare=False)
 
 
 @dataclass(frozen=True)

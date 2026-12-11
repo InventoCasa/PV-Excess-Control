@@ -1161,10 +1161,14 @@ class PvExcessCoordinator(DataUpdateCoordinator[dict[str, Any]]):
             if decision.action in (Action.ON, Action.SET_CURRENT) and not prev_state.is_on:
                 await self.notifications.notify_appliance_on(
                     config.name, decision.reason, config.nominal_power,
+                    reason_key=decision.reason_key,
+                    reason_params=decision.reason_params,
                 )
             elif decision.action == Action.OFF and prev_state.is_on:
                 await self.notifications.notify_appliance_off(
                     config.name, decision.reason,
+                    reason_key=decision.reason_key,
+                    reason_params=decision.reason_params,
                 )
 
         return self._build_coordinator_data()

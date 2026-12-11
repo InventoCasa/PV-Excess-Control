@@ -70,7 +70,7 @@ class AppliancePriorityNumber(CoordinatorEntity[PvExcessCoordinator], NumberEnti
         super().__init__(coordinator)
         self._appliance_id = appliance_id
         self._appliance_name = appliance_name
-        self._attr_name = "Priority"
+        self._attr_translation_key = "appliance_priority"
         self._attr_unique_id = (
             f"{coordinator.config_entry.entry_id}_{appliance_id}_priority"
         )
@@ -135,7 +135,7 @@ class ApplianceMinDailyRuntimeNumber(CoordinatorEntity[PvExcessCoordinator], Num
         super().__init__(coordinator)
         self._appliance_id = appliance_id
         self._appliance_name = appliance_name
-        self._attr_name = "Min Daily Runtime"
+        self._attr_translation_key = "min_daily_runtime"
         self._attr_unique_id = (
             f"{coordinator.config_entry.entry_id}_{appliance_id}_min_daily_runtime"
         )
@@ -225,7 +225,7 @@ class ApplianceMaxDailyRuntimeNumber(CoordinatorEntity[PvExcessCoordinator], Num
         super().__init__(coordinator)
         self._appliance_id = appliance_id
         self._appliance_name = appliance_name
-        self._attr_name = "Max Daily Runtime"
+        self._attr_translation_key = "max_daily_runtime"
         self._attr_unique_id = (
             f"{coordinator.config_entry.entry_id}_{appliance_id}_max_daily_runtime"
         )
@@ -338,7 +338,7 @@ class ApplianceCheapPriceThresholdNumber(CoordinatorEntity[PvExcessCoordinator],
         super().__init__(coordinator)
         self._appliance_id = appliance_id
         self._appliance_name = appliance_name
-        self._attr_name = "Cheap Price Threshold"
+        self._attr_translation_key = "appliance_cheap_price_threshold"
         self._attr_unique_id = (
             f"{coordinator.config_entry.entry_id}_{appliance_id}_cheap_price_threshold"
         )

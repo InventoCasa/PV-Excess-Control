@@ -327,7 +327,7 @@ class TestNumberEntities:
 
         coord = _make_coordinator()
         num = AppliancePriorityNumber(coord, "app_1", "Washing Machine")
-        assert num.name == "Priority"
+        assert num.translation_key == "appliance_priority"
 
     def test_min_daily_runtime_resolution_prefers_runtime_dict(self):
         """When runtime dict has an override, it wins over sub_data."""
@@ -462,7 +462,7 @@ class TestNumberEntities:
 
         coord = _make_coordinator()
         num = ApplianceMinDailyRuntimeNumber(coord, "app_1", "Pool Pump")
-        assert num.name == "Min Daily Runtime"
+        assert num.translation_key == "min_daily_runtime"
 
     def test_min_daily_runtime_number_icon(self):
         """ApplianceMinDailyRuntimeNumber uses the timer-sand icon."""
@@ -608,7 +608,7 @@ class TestNumberEntities:
 
         coord = _make_coordinator()
         num = ApplianceMaxDailyRuntimeNumber(coord, "app_1", "Pool Pump")
-        assert num.name == "Max Daily Runtime"
+        assert num.translation_key == "max_daily_runtime"
 
     def test_max_daily_runtime_number_icon(self):
         """ApplianceMaxDailyRuntimeNumber uses the timer-alert icon (not the min one)."""
@@ -979,7 +979,7 @@ class TestNumberEntities:
         coord.config_entry.data = {}
         coord.config_entry.subentries = {}
         num = ApplianceCheapPriceThresholdNumber(coord, "app_1", "Kona")
-        assert num.name == "Cheap Price Threshold"
+        assert num.translation_key == "appliance_cheap_price_threshold"
 
     @pytest.mark.asyncio
     async def test_set_cheap_price_threshold_persists_to_subentry(self):
@@ -1167,7 +1167,7 @@ class TestSelectEntities:
 
         coord = _make_coordinator()
         sel = BatteryStrategySelect(coord)
-        assert sel.name == "Battery Strategy"
+        assert sel.translation_key == "battery_strategy"
 
     # ----- PlanInfluenceSelect -----
 
@@ -1238,4 +1238,4 @@ class TestSelectEntities:
         coord = _make_coordinator()
         coord.config_entry.data = {}
         sel = PlanInfluenceSelect(coord)
-        assert sel.name == "Plan Influence"
+        assert sel.translation_key == "plan_influence"

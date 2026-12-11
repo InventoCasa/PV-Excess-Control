@@ -273,6 +273,7 @@ def _appliance_basic_schema(defaults: dict[str, Any] | None = None) -> vol.Schem
             ): SelectSelector(
                 SelectSelectorConfig(
                     options=PHASE_OPTIONS,
+                    translation_key="phases",
                     mode=SelectSelectorMode.DROPDOWN,
                 )
             ),
@@ -606,6 +607,7 @@ def _energy_schema(
         ): SelectSelector(
             SelectSelectorConfig(
                 options=TARIFF_PROVIDER_OPTIONS,
+                translation_key="tariff_provider",
                 mode=SelectSelectorMode.DROPDOWN,
             )
         ),
@@ -669,6 +671,7 @@ def _forecast_schema(
         ): SelectSelector(
             SelectSelectorConfig(
                 options=FORECAST_PROVIDER_OPTIONS,
+                translation_key="forecast_provider",
                 mode=SelectSelectorMode.DROPDOWN,
             )
         ),
@@ -694,6 +697,7 @@ def _battery_schema(defaults: dict[str, Any] | None = None) -> vol.Schema:
             ): SelectSelector(
                 SelectSelectorConfig(
                     options=BATTERY_STRATEGY_OPTIONS,
+                    translation_key="battery_strategy",
                     mode=SelectSelectorMode.DROPDOWN,
                 )
             ),
@@ -912,6 +916,7 @@ def _settings_schema(defaults: dict[str, Any] | None = None) -> vol.Schema:
             ): SelectSelector(
                 SelectSelectorConfig(
                     options=CONTROLLER_INTERVAL_OPTIONS,
+                    translation_key="controller_interval",
                     mode=SelectSelectorMode.DROPDOWN,
                 )
             ),
@@ -921,6 +926,7 @@ def _settings_schema(defaults: dict[str, Any] | None = None) -> vol.Schema:
             ): SelectSelector(
                 SelectSelectorConfig(
                     options=PLANNER_INTERVAL_OPTIONS,
+                    translation_key="planner_interval",
                     mode=SelectSelectorMode.DROPDOWN,
                 )
             ),
@@ -930,6 +936,7 @@ def _settings_schema(defaults: dict[str, Any] | None = None) -> vol.Schema:
             ): SelectSelector(
                 SelectSelectorConfig(
                     options=PLAN_INFLUENCE_OPTIONS,
+                    translation_key="plan_influence",
                     mode=SelectSelectorMode.DROPDOWN,
                 )
             ),
@@ -1001,6 +1008,7 @@ class PvExcessControlConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
                 ): SelectSelector(
                     SelectSelectorConfig(
                         options=INVERTER_TYPE_OPTIONS,
+                        translation_key="inverter_type",
                         mode=SelectSelectorMode.DROPDOWN,
                     )
                 ),
@@ -1283,6 +1291,7 @@ class PvExcessControlOptionsFlow(config_entries.OptionsFlow):
                 ): SelectSelector(
                     SelectSelectorConfig(
                         options=INVERTER_TYPE_OPTIONS,
+                        translation_key="inverter_type",
                         mode=SelectSelectorMode.DROPDOWN,
                     )
                 ),
