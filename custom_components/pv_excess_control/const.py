@@ -98,6 +98,41 @@ class NotificationEvent(StrEnum):
     PLAN_DEVIATION = "plan_deviation"
 
 
+class ReasonKey(StrEnum):
+    """Translation keys for optimizer decision reasons.
+
+    A decision may carry one of these keys next to its English ``reason``
+    text. Notifications use the key to render the reason in the configured
+    Home Assistant language (see ``notifications.reasons`` in the
+    translation files). Decisions without a key fall back to ``reason``.
+    """
+    MAX_DAILY_RUNTIME = "max_daily_runtime"
+    MANUAL_OVERRIDE = "manual_override"
+    MANUAL_OVERRIDE_MAX_CURRENT = "manual_override_max_current"
+    HELPER_DEPENDENT_RUNNING = "helper_dependent_running"
+    HELPER_NO_DEPENDENT = "helper_no_dependent"
+    EV_NOT_CONNECTED = "ev_not_connected"
+    EV_SOC_TARGET = "ev_soc_target"
+    DEPENDENCY_UNAVAILABLE = "dependency_unavailable"
+    OUTSIDE_WINDOW_AFTER = "outside_window_after"
+    OUTSIDE_WINDOW_BEFORE = "outside_window_before"
+    OUTSIDE_WINDOW_BETWEEN = "outside_window_between"
+    STARTED_AS_DEPENDENCY = "started_as_dependency"
+    STARTED_AS_DEPENDENCY_PREEMPTION = "started_as_dependency_preemption"
+    EXCESS_AVAILABLE = "excess_available"
+    DEADLINE_MUST_RUN = "deadline_must_run"
+    DEADLINE_MUST_RUN_TOMORROW = "deadline_must_run_tomorrow"
+    DYNAMIC_CURRENT_SET = "dynamic_current_set"
+    GRID_SUPPLEMENT = "grid_supplement"
+    SOLAR_SUPPORTED_LOAD = "solar_supported_load"
+    ON_ONLY_MIN_CURRENT = "on_only_min_current"
+    PREEMPTED = "preempted"
+    PREEMPTION_DYNAMIC_CURRENT = "preemption_dynamic_current"
+    PREEMPTION_STARTED = "preemption_started"
+    SHED_INSUFFICIENT_EXCESS = "shed_insufficient_excess"
+    BATTERY_SOC_PROTECTION = "battery_soc_protection"
+
+
 # Default notification settings (event -> enabled by default)
 DEFAULT_NOTIFICATION_SETTINGS: dict[str, bool] = {
     NotificationEvent.APPLIANCE_ON: False,

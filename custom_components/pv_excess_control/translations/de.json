@@ -129,5 +129,48 @@
         }
       }
     }
+  },
+  "notifications": {
+    "title": "PV-Überschussregelung",
+    "decimal_separator": ",",
+    "appliance_on": "{name} eingeschaltet: {reason} ({power} W)",
+    "appliance_off": "{name} ausgeschaltet: {reason}",
+    "override": "{name}: manuelle Übersteuerung aktiv",
+    "override_until": "{name}: manuelle Übersteuerung aktiv bis {until}",
+    "force_charge_started": "Zwangsladung des Akkus gestartet",
+    "force_charge_stopped": "Zwangsladung des Akkus beendet",
+    "grid_charge_started": "Akku-Ladung aus dem Netz gestartet: {power} W",
+    "grid_charge_stopped": "Akku-Ladung aus dem Netz beendet: {reason}",
+    "sensor_unavailable": "{sensor} nicht verfügbar – Regelung pausiert",
+    "daily_summary": "Heute: {ratio} % Eigenverbrauch, {savings} gespart, {solar} kWh Solarertrag",
+    "forecast_warning": "Morgen: wenig Sonne ({forecast} kWh). {actions}",
+    "plan_deviation": "{name} weicht vom Plan ab: {details}",
+    "reasons": {
+      "max_daily_runtime": "maximale Tageslaufzeit erreicht ({runtime} ≥ {max_runtime})",
+      "manual_override": "manuelle Übersteuerung aktiv",
+      "manual_override_max_current": "manuelle Übersteuerung aktiv (dynamischer Strom auf Maximum)",
+      "helper_dependent_running": "Hilfsgerät: abhängiges Gerät läuft",
+      "helper_no_dependent": "Hilfsgerät: kein abhängiges Gerät läuft",
+      "ev_not_connected": "E-Auto nicht als verbunden bestätigt",
+      "ev_soc_target": "Ladeziel des E-Autos erreicht ({soc} % ≥ {target_soc} %)",
+      "dependency_unavailable": "benötigtes Gerät „{dependency}“ nicht verfügbar (deaktiviert, entfernt, durch Bedingung/Laufzeit gesperrt oder Startverzögerung läuft)",
+      "outside_window_after": "außerhalb des Betriebszeitfensters (ab {start})",
+      "outside_window_before": "außerhalb des Betriebszeitfensters (bis {end})",
+      "outside_window_between": "außerhalb des Betriebszeitfensters ({start}–{end})",
+      "started_as_dependency": "gestartet, weil {dependent} es benötigt",
+      "started_as_dependency_preemption": "gestartet, weil {dependent} es benötigt (Vorrangregelung)",
+      "excess_available": "Überschuss verfügbar ({available} W ≥ {needed} W benötigt)",
+      "deadline_must_run": "muss bis zur Frist laufen: noch {remaining}, Frist {deadline} Uhr (in {time_left})",
+      "deadline_must_run_tomorrow": "muss bis zur Frist laufen: noch {remaining}, Frist morgen {deadline} Uhr (in {time_left})",
+      "dynamic_current_set": "dynamischer Strom auf {current} A gesetzt ({power} W)",
+      "grid_supplement": "Netzzuschuss: {grid} W aus dem Netz ({power} W gesamt)",
+      "solar_supported_load": "durch Solarstrom gedeckt ({power} W)",
+      "on_only_min_current": "Nur-Einschalten: Mindeststrom {current} A; Netzanteil auf {grid_limit} W begrenzt",
+      "preempted": "abgeschaltet zugunsten von {appliance} (höhere Priorität)",
+      "preemption_dynamic_current": "Vorrangregelung: dynamischer Strom {current} A ({power} W)",
+      "preemption_started": "Vorrangregelung: gestartet, nachdem Geräte mit niedrigerer Priorität abgeschaltet wurden",
+      "shed_insufficient_excess": "abgeschaltet: zu wenig Überschuss (Priorität {priority})",
+      "battery_soc_protection": "Akkuschutz: Ladestand {soc} % < {min_soc} %"
+    }
   }
 }

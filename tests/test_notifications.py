@@ -1,21 +1,39 @@
 """Tests for PV Excess Control notification manager."""
 from __future__ import annotations
 
+import json
+import re
 from datetime import datetime, timedelta
+from pathlib import Path
 from unittest.mock import AsyncMock, MagicMock, patch
 
 import pytest
 
 from custom_components.pv_excess_control.const import (
     DEFAULT_NOTIFICATION_SETTINGS,
+    DOMAIN,
     NotificationEvent,
+    ReasonKey,
 )
-from custom_components.pv_excess_control.notifications import NotificationManager
+from custom_components.pv_excess_control.notifications import (
+    DEFAULT_TEXTS,
+    NotificationManager,
+)
 
 
 # ---------------------------------------------------------------------------
 # Helpers
 # ---------------------------------------------------------------------------
+
+@pytest.fixture(autouse=True)
+def _no_ha_translations():
+    """Keep the mock hass away from HA's translation loader (English defaults)."""
+    with patch(
+        "custom_components.pv_excess_control.notifications.async_get_translations",
+        AsyncMock(return_value={}),
+    ) as mock:
+        yield mock
+
 
 def _make_hass() -> MagicMock:
     """Create a minimal mock HomeAssistant object."""
@@ -325,3 +343,149 @@ class TestNotificationManager:
         assert await manager.notify_daily_summary(80, 2.5, 10.0) is False
         assert await manager.notify_forecast_warning(5.0, "act") is False
         assert await manager.notify_plan_deviation("X", "details") is False
+
+
+# ---------------------------------------------------------------------------
+# Translated notifications
+# ---------------------------------------------------------------------------
+
+_DE_JSON = (
+    Path(__file__).resolve().parents[1]
+    / "custom_components" / "pv_excess_control" / "translations" / "de.json"
+)
+
+
+def _flatten(prefix: str, data: dict) -> dict[str, str]:
+    """Flatten a translation block the way Home Assistant does."""
+    result: dict[str, str] = {}
+    for key, value in data.items():
+        if isinstance(value, dict):
+            result.update(_flatten(f"{prefix}{key}.", value))
+        else:
+            result[f"{prefix}{key}"] = value
+    return result
+
+
+def _german_translations() -> dict[str, str]:
+    block = json.loads(_DE_JSON.read_text(encoding="utf-8"))["notifications"]
+    return _flatten(f"component.{DOMAIN}.notifications.", block)
+
+
+class TestTranslatedNotifications:
+    async def test_german_appliance_on_with_reason_key(self, _no_ha_translations):
+        """German texts are used, reason translated, decimal comma applied."""
+        _no_ha_translations.return_value = _german_translations()
+        hass, manager = _make_manager(settings={NotificationEvent.APPLIANCE_ON: True})
+        hass.config.language = "de"
+
+        await manager.notify_appliance_on(
+            "Kleinspeicher", "Preemption: started after shedding lower-priority appliances", 680.0,
+            reason_key=ReasonKey.PREEMPTION_STARTED,
+        )
+
+        service_data = hass.services.async_call.call_args.args[2]
+        assert service_data["title"] == "PV-Überschussregelung"
+        assert service_data["message"] == (
+            "Kleinspeicher eingeschaltet: Vorrangregelung: gestartet, nachdem Geräte "
+            "mit niedrigerer Priorität abgeschaltet wurden (680 W)"
+        )
+        _no_ha_translations.assert_awaited_with(hass, "de", "notifications", [DOMAIN])
+
+    async def test_german_reason_params_use_decimal_comma(self, _no_ha_translations):
+        _no_ha_translations.return_value = _german_translations()
+        hass, manager = _make_manager(settings={NotificationEvent.APPLIANCE_ON: True})
+        hass.config.language = "de"
+
+        await manager.notify_appliance_on(
+            "Wallbox", "Dynamic current set to 6.5A (1495W)", 1495.0,
+            reason_key=ReasonKey.DYNAMIC_CURRENT_SET,
+            reason_params={"current": "6.5", "power": "1495"},
+        )
+
+        message = hass.services.async_call.call_args.args[2]["message"]
+        assert message == "Wallbox eingeschaltet: dynamischer Strom auf 6,5 A gesetzt (1495 W) (1495 W)"
+
+    async def test_reason_without_key_stays_unchanged(self, _no_ha_translations):
+        _no_ha_translations.return_value = _german_translations()
+        hass, manager = _make_manager(settings={NotificationEvent.APPLIANCE_OFF: True})
+        hass.config.language = "de"
+
+        await manager.notify_appliance_off("Pumpe", "Some untranslated reason")
+
+        message = hass.services.async_call.call_args.args[2]["message"]
+        assert message == "Pumpe ausgeschaltet: Some untranslated reason"
+
+    async def test_unknown_reason_key_falls_back_to_reason(self, _no_ha_translations):
+        _no_ha_translations.return_value = _german_translations()
+        hass, manager = _make_manager(settings={NotificationEvent.APPLIANCE_OFF: True})
+
+        await manager.notify_appliance_off("Pumpe", "English reason", reason_key="does_not_exist")
+
+        message = hass.services.async_call.call_args.args[2]["message"]
+        assert message == "Pumpe ausgeschaltet: English reason"
+
+    async def test_broken_translation_falls_back_to_english(self, _no_ha_translations):
+        prefix = f"component.{DOMAIN}.notifications."
+        _no_ha_translations.return_value = {f"{prefix}appliance_off": "{unknown_placeholder}"}
+        hass, manager = _make_manager(settings={NotificationEvent.APPLIANCE_OFF: True})
+
+        await manager.notify_appliance_off("Pumpe", "reason")
+
+        message = hass.services.async_call.call_args.args[2]["message"]
+        assert message == "Pumpe stopped: reason"
+
+    async def test_translation_failure_falls_back_to_english(self, _no_ha_translations):
+        _no_ha_translations.side_effect = RuntimeError("boom")
+        hass, manager = _make_manager(settings={NotificationEvent.FORCE_CHARGE: True})
+
+        assert await manager.notify_force_charge(True) is True
+
+        service_data = hass.services.async_call.call_args.args[2]
+        assert service_data["message"] == "Battery force charge started"
+        assert service_data["title"] == "PV Excess Control"
+
+    async def test_german_daily_summary(self, _no_ha_translations):
+        _no_ha_translations.return_value = _german_translations()
+        hass, manager = _make_manager(settings={NotificationEvent.DAILY_SUMMARY: True})
+
+        await manager.notify_daily_summary(82.0, 3.4, 18.2)
+
+        message = hass.services.async_call.call_args.args[2]["message"]
+        assert message == "Heute: 82 % Eigenverbrauch, 3,40 gespart, 18,2 kWh Solarertrag"
+
+    async def test_disabled_event_does_not_load_translations(self, _no_ha_translations):
+        hass, manager = _make_manager(settings={NotificationEvent.APPLIANCE_ON: False})
+
+        assert await manager.notify_appliance_on("X", "reason", 100.0) is False
+        _no_ha_translations.assert_not_awaited()
+
+
+class TestTranslationFiles:
+    """Keep the notification texts of all languages consistent."""
+
+    @staticmethod
+    def _load(name: str) -> dict:
+        path = _DE_JSON.parent / name
+        return json.loads(path.read_text(encoding="utf-8"))["notifications"]
+
+    def test_english_matches_builtin_defaults(self):
+        en = self._load("en.json")
+        for key, value in DEFAULT_TEXTS.items():
+            assert en[key] == value
+
+    def test_strings_json_matches_english(self):
+        strings = json.loads(
+            (_DE_JSON.parents[1] / "strings.json").read_text(encoding="utf-8")
+        )["notifications"]
+        assert strings == self._load("en.json")
+
+    def test_languages_share_keys_and_placeholders(self):
+        en = _flatten("", self._load("en.json"))
+        de = _flatten("", self._load("de.json"))
+        assert set(en) == set(de)
+        for key in en:
+            assert set(re.findall(r"{(\w+)}", en[key])) == set(re.findall(r"{(\w+)}", de[key])), key
+
+    def test_every_reason_key_is_translated(self):
+        reasons = self._load("en.json")["reasons"]
+        assert {key.value for key in ReasonKey} == set(reasons)

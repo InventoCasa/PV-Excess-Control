@@ -620,5 +620,48 @@
         "while_running": "Before starting and while running"
       }
     }
+  },
+  "notifications": {
+    "title": "PV Excess Control",
+    "decimal_separator": ".",
+    "appliance_on": "{name} started: {reason} ({power}W)",
+    "appliance_off": "{name} stopped: {reason}",
+    "override": "{name} override active",
+    "override_until": "{name} override active until {until}",
+    "force_charge_started": "Battery force charge started",
+    "force_charge_stopped": "Battery force charge stopped",
+    "grid_charge_started": "Battery grid charge started: {power}W",
+    "grid_charge_stopped": "Battery grid charge stopped: {reason}",
+    "sensor_unavailable": "{sensor} unavailable - control paused",
+    "daily_summary": "Today: {ratio}% self-consumption, saved {savings}, {solar} kWh solar",
+    "forecast_warning": "Tomorrow: low solar ({forecast} kWh). {actions}",
+    "plan_deviation": "{name} deviated from plan: {details}",
+    "reasons": {
+      "max_daily_runtime": "Max daily runtime reached ({runtime} >= {max_runtime})",
+      "manual_override": "Manual override active",
+      "manual_override_max_current": "Manual override active (dynamic current at max)",
+      "helper_dependent_running": "Helper-only: dependent is running",
+      "helper_no_dependent": "Helper-only: no dependent running",
+      "ev_not_connected": "EV not confirmed connected",
+      "ev_soc_target": "EV SoC target reached ({soc}% >= {target_soc}%)",
+      "dependency_unavailable": "Dependency '{dependency}' unavailable (disabled, removed, condition/runtime blocked or start delay pending)",
+      "outside_window_after": "Outside operating window (after {start})",
+      "outside_window_before": "Outside operating window (before {end})",
+      "outside_window_between": "Outside operating window (after {start} and before {end})",
+      "started_as_dependency": "Started as dependency for {dependent}",
+      "started_as_dependency_preemption": "Started as dependency for {dependent} (preemption)",
+      "excess_available": "Excess available ({available}W >= {needed}W needed)",
+      "deadline_must_run": "Deadline must-run: {remaining} remaining, deadline {deadline} (in {time_left})",
+      "deadline_must_run_tomorrow": "Deadline must-run: {remaining} remaining, deadline {deadline} (tomorrow) (in {time_left})",
+      "dynamic_current_set": "Dynamic current set to {current}A ({power}W)",
+      "grid_supplement": "Grid supplement: {grid}W from grid ({power}W total)",
+      "solar_supported_load": "Solar-supported load ({power}W)",
+      "on_only_min_current": "On-only minimum current: {current}A; grid funding limited to {grid_limit}W",
+      "preempted": "Preempted for higher-priority {appliance}",
+      "preemption_dynamic_current": "Preemption: dynamic current at {current}A ({power}W)",
+      "preemption_started": "Preemption: started after shedding lower-priority appliances",
+      "shed_insufficient_excess": "Shed: insufficient excess (priority {priority})",
+      "battery_soc_protection": "Battery SoC protection: {soc}% < {min_soc}%"
+    }
   }
 }
