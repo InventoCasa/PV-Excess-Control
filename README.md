@@ -51,7 +51,7 @@ The [0.4.0rc1 candidate notes](docs/release-candidate.md) explain migration and 
 - **Extensive Dashboard Examples** — Build your own dashboard with Mushroom, ApexCharts and other community cards. [Full YAML examples included](docs/dashboard-examples.md).
 - **Self-Consumption Analytics** - Track savings, self-consumption ratio, energy statistics.
 - **Manual Override** - Force appliances on/off from the dashboard.
-- **Configurable Notifications** - Per-event toggles for appliance changes, daily summaries, warnings; texts follow the Home Assistant language (English, German).
+- **Configurable Notifications** - Per-event toggles for appliance changes, daily summaries, warnings; UI, entity names, status and notifications follow the Home Assistant language (English, German).
 
 ## Requirements
 

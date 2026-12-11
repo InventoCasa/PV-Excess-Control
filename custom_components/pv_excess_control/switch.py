@@ -75,7 +75,7 @@ class _PvExcessSwitchBase(CoordinatorEntity[PvExcessCoordinator], SwitchEntity):
 class ControlEnabledSwitch(_PvExcessSwitchBase):
     """Master enable/disable switch for the controller."""
 
-    _attr_name = "Control Enabled"
+    _attr_translation_key = "control_enabled"
     _attr_icon = "mdi:power"
 
     def __init__(self, coordinator: PvExcessCoordinator) -> None:
@@ -100,7 +100,7 @@ class ControlEnabledSwitch(_PvExcessSwitchBase):
 class ForceChargeSwitch(_PvExcessSwitchBase):
     """Switch to force battery charging by shedding all managed appliances."""
 
-    _attr_name = "Force Charge"
+    _attr_translation_key = "force_charge"
     _attr_icon = "mdi:battery-charging"
 
     def __init__(self, coordinator: PvExcessCoordinator) -> None:
@@ -155,7 +155,7 @@ class ApplianceEnabledSwitch(_PvExcessSwitchBase):
         super().__init__(coordinator)
         self._appliance_id = appliance_id
         self._appliance_name = appliance_name
-        self._attr_name = "Enabled"
+        self._attr_translation_key = "appliance_enabled"
         self._attr_unique_id = (
             f"{coordinator.config_entry.entry_id}_{appliance_id}_enabled"
         )
@@ -202,7 +202,7 @@ class ApplianceOverrideSwitch(_PvExcessSwitchBase):
         super().__init__(coordinator)
         self._appliance_id = appliance_id
         self._appliance_name = appliance_name
-        self._attr_name = "Override"
+        self._attr_translation_key = "appliance_override"
         self._attr_unique_id = (
             f"{coordinator.config_entry.entry_id}_{appliance_id}_override"
         )

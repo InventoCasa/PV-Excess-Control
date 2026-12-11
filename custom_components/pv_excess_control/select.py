@@ -43,7 +43,7 @@ class BatteryStrategySelect(CoordinatorEntity[PvExcessCoordinator], SelectEntity
     """Select entity for battery charging strategy."""
 
     _attr_has_entity_name = True
-    _attr_name = "Battery Strategy"
+    _attr_translation_key = "battery_strategy"
     _attr_icon = "mdi:battery-sync"
     _attr_options = ["battery_first", "appliance_first", "balanced"]
 
@@ -90,7 +90,7 @@ class PlanInfluenceSelect(CoordinatorEntity[PvExcessCoordinator], SelectEntity):
     """
 
     _attr_has_entity_name = True
-    _attr_name = "Plan Influence"
+    _attr_translation_key = "plan_influence"
     _attr_icon = "mdi:calendar-check"
     _attr_options = [
         PlanInfluence.NONE,

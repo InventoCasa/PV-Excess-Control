@@ -5,19 +5,13 @@ from collections.abc import Mapping
 from datetime import datetime
 
 import logging
-import re
 
 from homeassistant.core import HomeAssistant
-from homeassistant.helpers.translation import async_get_translations
 
-from .const import DEFAULT_NOTIFICATION_SETTINGS, DOMAIN, NotificationEvent
+from .const import DEFAULT_NOTIFICATION_SETTINGS, NotificationEvent
+from .i18n import async_load_texts, render, render_reason
 
 _LOGGER = logging.getLogger(__name__)
-
-# Translation category holding the notification texts
-# (``"notifications"`` in strings.json / translations/*.json).
-TRANSLATION_CATEGORY = "notifications"
-_TRANSLATION_PREFIX = f"component.{DOMAIN}.{TRANSLATION_CATEGORY}."
 
 # Built-in English texts. They are used when Home Assistant cannot provide a
 # translation (unknown language, missing key, broken placeholder) and keep the
@@ -38,8 +32,6 @@ DEFAULT_TEXTS: dict[str, str] = {
     "forecast_warning": "Tomorrow: low solar ({forecast} kWh). {actions}",
     "plan_deviation": "{name} deviated from plan: {details}",
 }
-
-_NUMBER_RE = re.compile(r"^-?\d+\.\d+$")
 
 
 class NotificationManager:
@@ -62,46 +54,13 @@ class NotificationManager:
     # ------------------------------------------------------------------
 
     async def _async_texts(self) -> dict[str, str]:
-        """Return the notification texts for the configured HA language.
-
-        Home Assistant merges English into every language, so a missing
-        German key still yields the English text. Any failure falls back to
-        the built-in English defaults.
-        """
-        try:
-            language = self.hass.config.language or "en"
-            translations = await async_get_translations(
-                self.hass, language, TRANSLATION_CATEGORY, [DOMAIN],
-            )
-        except Exception:  # noqa: BLE001 - notifications must never fail on translations
-            _LOGGER.debug("Notification translations unavailable, using English", exc_info=True)
-            return {}
-        if not isinstance(translations, Mapping):
-            return {}
-        return {
-            key[len(_TRANSLATION_PREFIX):]: value
-            for key, value in translations.items()
-            if isinstance(key, str) and key.startswith(_TRANSLATION_PREFIX)
-            and isinstance(value, str)
-        }
+        """Return the texts for the configured HA language ({} -> English)."""
+        return await async_load_texts(self.hass)
 
     @staticmethod
     def _render(texts: Mapping[str, str], key: str, **params: object) -> str:
-        """Render text ``key`` with ``params``; fall back to English on errors."""
-        separator = texts.get("decimal_separator", ".")
-        values = {
-            name: (value.replace(".", separator)
-                   if isinstance(value, str) and separator != "." and _NUMBER_RE.match(value)
-                   else value)
-            for name, value in params.items()
-        }
-        template = texts.get(key)
-        if template is not None:
-            try:
-                return template.format(**values)
-            except (KeyError, IndexError, ValueError):
-                _LOGGER.debug("Invalid notification translation for %s: %r", key, template)
-        return DEFAULT_TEXTS[key].format(**params)
+        """Render text ``key``; fall back to the built-in English text."""
+        return render(texts, key, DEFAULT_TEXTS[key], **params)
 
     @staticmethod
     def _render_reason(
@@ -111,22 +70,7 @@ class NotificationManager:
         reason_params: Mapping[str, str] | None,
     ) -> str:
         """Translate an optimizer reason when a key and translation exist."""
-        if not reason_key:
-            return reason
-        template = texts.get(f"reasons.{reason_key}")
-        if template is None:
-            return reason
-        separator = texts.get("decimal_separator", ".")
-        values = {
-            name: (value.replace(".", separator)
-                   if separator != "." and _NUMBER_RE.match(value) else value)
-            for name, value in (reason_params or {}).items()
-        }
-        try:
-            return template.format(**values)
-        except (KeyError, IndexError, ValueError):
-            _LOGGER.debug("Invalid reason translation for %s: %r", reason_key, template)
-            return reason
+        return render_reason(texts, reason, reason_key, reason_params)
 
     def _should_send(self, event_type: str) -> bool:
         """Return True if the event is enabled and not rate-limited."""

@@ -602,6 +602,12 @@
       },
       "battery_charge_price_threshold": {
         "name": "Battery charge price threshold"
+      },
+      "appliance_priority": {
+        "name": "Priority"
+      },
+      "appliance_cheap_price_threshold": {
+        "name": "Cheap Price Threshold"
       }
     },
     "switch": {
@@ -610,6 +616,70 @@
       },
       "allow_grid_supplement": {
         "name": "Allow grid supplement"
+      },
+      "control_enabled": {
+        "name": "Control Enabled"
+      },
+      "force_charge": {
+        "name": "Force Charge"
+      },
+      "appliance_enabled": {
+        "name": "Enabled"
+      },
+      "appliance_override": {
+        "name": "Override"
+      }
+    },
+    "sensor": {
+      "excess_power": {
+        "name": "Excess Power"
+      },
+      "plan_confidence": {
+        "name": "Plan Confidence"
+      },
+      "status": {
+        "name": "Status"
+      },
+      "appliance_power": {
+        "name": "Power"
+      },
+      "appliance_runtime_today": {
+        "name": "Runtime Today"
+      },
+      "appliance_energy_today": {
+        "name": "Energy Today"
+      },
+      "appliance_activations_today": {
+        "name": "Activations Today"
+      },
+      "appliance_status": {
+        "name": "Status"
+      }
+    },
+    "binary_sensor": {
+      "excess_available": {
+        "name": "Excess Available"
+      },
+      "appliance_active": {
+        "name": "Active"
+      }
+    },
+    "select": {
+      "battery_strategy": {
+        "name": "Battery Strategy",
+        "state": {
+          "battery_first": "Battery first",
+          "appliance_first": "Appliances first",
+          "balanced": "Balanced"
+        }
+      },
+      "plan_influence": {
+        "name": "Plan Influence",
+        "state": {
+          "none": "None",
+          "light": "Light",
+          "plan_follows": "Plan follows"
+        }
       }
     }
   },
@@ -618,6 +688,64 @@
       "options": {
         "start_only": "Before starting only",
         "while_running": "Before starting and while running"
+      }
+    },
+    "inverter_type": {
+      "options": {
+        "standard": "Standard",
+        "hybrid": "Hybrid (with Battery)"
+      }
+    },
+    "tariff_provider": {
+      "options": {
+        "none": "None",
+        "generic": "Generic (sensor)",
+        "tibber": "Tibber",
+        "awattar": "aWATTar",
+        "nordpool": "Nordpool",
+        "octopus": "Octopus Energy"
+      }
+    },
+    "forecast_provider": {
+      "options": {
+        "none": "None",
+        "solcast": "Solcast",
+        "forecast_solar": "Forecast.Solar",
+        "generic": "Generic (sensor)"
+      }
+    },
+    "battery_strategy": {
+      "options": {
+        "battery_first": "Battery First",
+        "appliance_first": "Appliance First",
+        "balanced": "Balanced"
+      }
+    },
+    "plan_influence": {
+      "options": {
+        "none": "None (pure reactive)",
+        "light": "Light (lower thresholds)",
+        "plan_follows": "Plan follows (schedule-driven)"
+      }
+    },
+    "controller_interval": {
+      "options": {
+        "15": "15 seconds",
+        "30": "30 seconds",
+        "60": "60 seconds"
+      }
+    },
+    "planner_interval": {
+      "options": {
+        "900": "15 minutes",
+        "1800": "30 minutes"
+      }
+    },
+    "phases": {
+      "options": {
+        "1": "1 Phase",
+        "2": "2 Phases",
+        "3": "3 Phases"
       }
     }
   },
@@ -663,7 +791,37 @@
       "shed_insufficient_excess": "Shed: insufficient excess (priority {priority})",
       "battery_soc_protection": "Battery SoC protection: {soc}% < {min_soc}%",
       "max_daily_activations": "Max daily activations reached ({count}/{max_count})",
-      "insufficient_excess": "Insufficient excess ({available}W < {needed}W needed)"
+      "insufficient_excess": "Insufficient excess ({available}W < {needed}W needed)",
+      "no_state_data": "No state data available",
+      "on_only_staying_on": "on_only appliance - staying on",
+      "excess_unavailable_holding": "Excess unavailable - holding state",
+      "staying_on": "Staying on ({power}W drawn) - shed at {shed_at}W (current: {budget}W)",
+      "staying_on_shed_imminent": "Staying on ({power}W drawn) - shed at {shed_at}W (current: {budget}W) (shed imminent)",
+      "staying_on_dynamic": "Staying on at {current}A ({power}W drawn) - shed at {shed_at}W (current: {budget}W)",
+      "staying_on_dynamic_shed_imminent": "Staying on at {current}A ({power}W drawn) - shed at {shed_at}W (current: {budget}W) (shed imminent)",
+      "dynamic_current_adjustment": "Dynamic current adjustment: {current}A ({available}W available)",
+      "insufficient_excess_min_current": "Insufficient excess for min current ({available}W < {needed}W needed [{min_current}A * {voltage}V * {phases} + {buffer}W buffer])",
+      "shed_reduced_current": "Shed: reduced current to {current}A ({power}W)",
+      "current_increase_waiting": "Current increase waiting for update interval",
+      "current_increase_too_small": "Current increase below minimum change",
+      "runtime_demand_unknown": "Continuing bounded runtime cycle: remaining runtime unavailable",
+      "runtime_demand_not_met": "Staying on: runtime demand not met ({remaining} remaining)",
+      "min_runtime_not_met": "Staying on: minimum daily runtime not met ({remaining} remaining)"
+    },
+    "status": {
+      "grace": "Startup grace period - {seconds}s remaining before decisions begin",
+      "switch_deferred": "(switch deferred - {duration} cooldown)",
+      "battery_limited": "[battery discharge limited to {power}W]",
+      "plan_wanted_window": "[plan wanted: {action} during {start}-{end}]",
+      "plan_wanted": "[plan wanted: {action}]",
+      "overrides_plan": "[overrides plan]",
+      "action_on": "ON",
+      "action_off": "OFF",
+      "action_set_current": "SET CURRENT",
+      "action_idle": "IDLE",
+      "shutdown_pending": "Shutdown pending: waiting for device to confirm OFF",
+      "paused": "Paused: automatic control suspended",
+      "disabled": "Disabled: automatic control off"
     }
   }
 }

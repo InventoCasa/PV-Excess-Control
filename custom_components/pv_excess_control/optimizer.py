@@ -210,6 +210,7 @@ class Optimizer:
                     target_current=None,
                     reason="No state data available",
                     overrides_plan=False,
+                    reason_key=ReasonKey.NO_STATE_DATA,
                 ))
                 continue
 
@@ -308,7 +309,9 @@ class Optimizer:
         reason = ("Current increase waiting for update interval" if too_soon
                   else "Current increase below minimum change")
         return replace(decision, target_current=current, reason=reason,
-                       reason_key=None, reason_params=None,
+                       reason_key=(ReasonKey.CURRENT_INCREASE_WAITING if too_soon
+                                   else ReasonKey.CURRENT_INCREASE_TOO_SMALL),
+                       reason_params=None,
                        grid_supplement_watts=held_grid,
                        uses_grid_supplement=held_grid > 0), power_delta
 
@@ -612,6 +615,7 @@ class Optimizer:
                     target_current=None,
                     reason="on_only appliance - staying on",
                     overrides_plan=False,
+                    reason_key=ReasonKey.ON_ONLY_STAYING_ON,
                 ),
                 0.0,  # Already consuming power, no new allocation needed
             )
@@ -731,6 +735,7 @@ class Optimizer:
                     target_current=None,
                     reason="No state data available",
                     overrides_plan=False,
+                    reason_key=ReasonKey.NO_STATE_DATA,
                 ))
                 continue
             safety_result = self._apply_safety_rules(
@@ -751,6 +756,7 @@ class Optimizer:
                     target_current=None,
                     reason="Excess unavailable - holding state",
                     overrides_plan=False,
+                    reason_key=ReasonKey.EXCESS_UNAVAILABLE_HOLDING,
                 ))
 
         battery_action = self._battery_discharge_protection(
@@ -1006,12 +1012,20 @@ class Optimizer:
                         off_threshold=self._off_threshold,
                         instant_budget=instant_budget,
                     )
+                    reason_key, reason_params = _staying_on_key(
+                        current_amperage=state.current_amperage,
+                        current_power=current_power,
+                        off_threshold=self._off_threshold,
+                        instant_budget=instant_budget,
+                    )
                     return (
                         ControlDecision(
                             appliance_id=appliance.id,
                             action=Action.ON,
                             target_current=None,
                             reason=reason,
+                            reason_key=reason_key,
+                            reason_params=reason_params,
                             overrides_plan=False,
                         ),
                         0.0,
@@ -1026,6 +1040,8 @@ class Optimizer:
                         action=Action.SET_CURRENT,
                         target_current=target_amps,
                         reason=f"Dynamic current adjustment: {target_amps:.1f}A ({available:.0f}W available)",
+                        reason_key=ReasonKey.DYNAMIC_CURRENT_ADJUSTMENT,
+                        reason_params={"current": f"{target_amps:.1f}", "available": f"{available:.0f}"},
                         overrides_plan=False,
                     ),
                     power_delta,  # Only the delta from current consumption
@@ -1037,12 +1053,20 @@ class Optimizer:
                     off_threshold=self._off_threshold,
                     instant_budget=instant_budget,
                 )
+                reason_key, reason_params = _staying_on_key(
+                    current_amperage=None,
+                    current_power=state.current_power,
+                    off_threshold=self._off_threshold,
+                    instant_budget=instant_budget,
+                )
                 return (
                     ControlDecision(
                         appliance_id=appliance.id,
                         action=Action.ON,
                         target_current=None,
                         reason=reason,
+                        reason_key=reason_key,
+                        reason_params=reason_params,
                         overrides_plan=False,
                     ),
                     0.0,  # Already consuming, already in measured excess
@@ -1307,6 +1331,15 @@ class Optimizer:
                         f"[{appliance.min_current:.1f}A * {self.grid_voltage}V * {phases} + "
                         f"{dynamic_buffer:.0f}W buffer])"
                     ),
+                    reason_key=ReasonKey.INSUFFICIENT_EXCESS_MIN_CURRENT,
+                    reason_params={
+                        "available": f"{avg_budget:.0f}",
+                        "needed": f"{min_watts_needed:.0f}",
+                        "min_current": f"{appliance.min_current:.1f}",
+                        "voltage": f"{self.grid_voltage:g}",
+                        "phases": str(phases),
+                        "buffer": f"{dynamic_buffer:.0f}",
+                    },
                     overrides_plan=False,
                 ),
                 0.0,
@@ -1798,8 +1831,12 @@ class Optimizer:
                 remaining = (runtime_demand_seconds(appliance, state) or 0)
                 decisions[idx] = replace(
                     decisions[idx],
-                    reason_key=None,
-                    reason_params=None,
+                    reason_key=(ReasonKey.RUNTIME_DEMAND_UNKNOWN
+                                if appliance.remaining_runtime_entity and runtime_demand_seconds(appliance, state) is None
+                                else ReasonKey.RUNTIME_DEMAND_NOT_MET
+                                if appliance.remaining_runtime_entity
+                                else ReasonKey.MIN_RUNTIME_NOT_MET),
+                    reason_params={"remaining": format_duration(remaining)},
                     reason=("Continuing bounded runtime cycle: remaining runtime unavailable"
                             if appliance.remaining_runtime_entity and runtime_demand_seconds(appliance, state) is None
                             else f"Staying on: runtime demand not met ({format_duration(remaining)} remaining)"
@@ -1908,6 +1945,8 @@ class Optimizer:
             action=Action.SET_CURRENT,
             target_current=new_amps,
             reason=f"Shed: reduced current to {new_amps:.1f}A ({new_power:.0f}W)",
+            reason_key=ReasonKey.SHED_REDUCED_CURRENT,
+            reason_params={"current": f"{new_amps:.1f}", "power": f"{new_power:.0f}"},
             overrides_plan=False,
         )
         return decision, power_freed
@@ -2102,6 +2141,31 @@ class Optimizer:
             )
 
         return BatteryDischargeAction(should_limit=False)
+
+
+def _staying_on_key(
+    *,
+    current_amperage: float | None,
+    current_power: float,
+    off_threshold: float,
+    instant_budget: float,
+) -> tuple[str, dict[str, str]]:
+    """Translation key and parameters matching the _format_staying_on_* text."""
+    threshold_sign = "-" if off_threshold < 0 else "+"
+    remaining_sign = "-" if instant_budget < 0 else "+"
+    params = {
+        "power": f"{current_power:.0f}",
+        "shed_at": f"{threshold_sign}{abs(off_threshold):.0f}",
+        "budget": f"{remaining_sign}{abs(instant_budget):.0f}",
+    }
+    if current_amperage is not None:
+        params["current"] = f"{current_amperage:.1f}"
+        key = ReasonKey.STAYING_ON_DYNAMIC
+    else:
+        key = ReasonKey.STAYING_ON
+    if instant_budget < off_threshold:
+        key = f"{key}_shed_imminent"
+    return key, params
 
 
 def _format_staying_on_standard(

@@ -29,7 +29,7 @@ from custom_components.pv_excess_control.notifications import (
 def _no_ha_translations():
     """Keep the mock hass away from HA's translation loader (English defaults)."""
     with patch(
-        "custom_components.pv_excess_control.notifications.async_get_translations",
+        "custom_components.pv_excess_control.i18n.async_get_translations",
         AsyncMock(return_value={}),
     ) as mock:
         yield mock
@@ -489,3 +489,26 @@ class TestTranslationFiles:
     def test_every_reason_key_is_translated(self):
         reasons = self._load("en.json")["reasons"]
         assert {key.value for key in ReasonKey} == set(reasons)
+
+
+class TestFullTranslationFiles:
+    """German must cover everything English has (UI, entities, selectors)."""
+
+    @staticmethod
+    def _flat(path: Path) -> dict[str, str]:
+        return _flatten("", json.loads(path.read_text(encoding="utf-8")))
+
+    def test_german_covers_all_english_keys(self):
+        en = self._flat(_DE_JSON.parent / "en.json")
+        de = self._flat(_DE_JSON)
+        assert set(en) - set(de) == set()
+
+    def test_placeholders_match_everywhere(self):
+        en = self._flat(_DE_JSON.parent / "en.json")
+        de = self._flat(_DE_JSON)
+        for key, text in en.items():
+            assert set(re.findall(r"{(\w+)}", text)) == set(re.findall(r"{(\w+)}", de[key])), key
+
+    def test_strings_json_equals_english(self):
+        strings = self._flat(_DE_JSON.parents[1] / "strings.json")
+        assert strings == self._flat(_DE_JSON.parent / "en.json")

@@ -1,51 +1,258 @@
 {
-  "entity": {
-    "switch": {
-      "appliance_paused": {
-        "name": "Pausiert"
+  "config": {
+    "step": {
+      "user": {
+        "title": "Wechselrichter einrichten",
+        "description": "Wechselrichtertyp und Netzspannung festlegen.",
+        "data": {
+          "inverter_type": "Wechselrichtertyp",
+          "grid_voltage": "Netzspannung (V)"
+        },
+        "data_description": {
+          "inverter_type": "„Hybrid“ wählen, wenn am Wechselrichter ein Akku angeschlossen ist.",
+          "grid_voltage": "Deine Netzspannung (in Europa meist 230 V, in Nordamerika 120 V)."
+        }
       },
-      "allow_grid_supplement": {
-        "name": "Netzergänzung erlauben"
+      "sensors": {
+        "title": "Sensorzuordnung",
+        "description": "Ordne deine Home-Assistant-Sensoren der PV-Überschussregelung zu. Es wird entweder ein Netzeinspeisungs-Sensor oder ein kombinierter Bezug/Einspeisung-Sensor benötigt.",
+        "data": {
+          "pv_power": "Sensor PV-Erzeugungsleistung",
+          "grid_export": "Sensor Netzeinspeisung",
+          "import_export_power": "Sensor Netzbezug/-einspeisung (kombiniert)",
+          "load_power": "Sensor Hausverbrauch",
+          "battery_soc": "Sensor Akku-Ladestand",
+          "battery_power": "Sensor Akkuleistung (kombiniert)",
+          "battery_charge_power": "Sensor Akku-Ladeleistung",
+          "battery_discharge_power": "Sensor Akku-Entladeleistung",
+          "battery_capacity": "Akkukapazität (kWh)"
+        },
+        "data_description": {
+          "pv_power": "Sensor mit der aktuellen PV-Erzeugung (W oder kW – wird automatisch umgerechnet).",
+          "grid_export": "Sensor mit der ins Netz eingespeisten Leistung (W oder kW – wird automatisch umgerechnet).",
+          "import_export_power": "Kombinierter Sensor: positiv = Einspeisung, negativ = Bezug (W oder kW – wird automatisch umgerechnet). Statt des Einspeisungs-Sensors verwenden, wenn dein Wechselrichter einen kombinierten Sensor liefert.",
+          "load_power": "Sensor mit dem gesamten Hausverbrauch (W oder kW – wird automatisch umgerechnet).",
+          "battery_soc": "Sensor mit dem Akku-Ladestand in Prozent.",
+          "battery_power": "Kombinierter Sensor: positiv = Laden, negativ = Entladen (W oder kW – wird automatisch umgerechnet). Entweder diesen ODER die getrennten Lade-/Entlade-Sensoren unten verwenden.",
+          "battery_charge_power": "Sensor mit der Akku-Ladeleistung (W oder kW – wird automatisch umgerechnet). Zusammen mit dem Entlade-Sensor als Alternative zum kombinierten Akkuleistungs-Sensor.",
+          "battery_discharge_power": "Sensor mit der Akku-Entladeleistung (W oder kW – wird automatisch umgerechnet). Zusammen mit dem Lade-Sensor als Alternative zum kombinierten Akkuleistungs-Sensor.",
+          "battery_capacity": "Gesamte nutzbare Akkukapazität in Kilowattstunden."
+        }
+      },
+      "energy": {
+        "title": "Strompreise",
+        "description": "Stromtarif für die intelligente Planung festlegen.",
+        "data": {
+          "tariff_provider": "Tarifanbieter",
+          "price_sensor": "Sensor Strompreis",
+          "cheap_price_threshold": "Schwelle für günstigen Strom",
+          "battery_charge_price_threshold": "Preisschwelle für Akkuladung",
+          "feed_in_tariff": "Einspeisevergütung",
+          "feed_in_tariff_sensor": "Sensor Einspeisevergütung"
+        },
+        "data_description": {
+          "tariff_provider": "Integration deines Strompreis-Anbieters auswählen.",
+          "price_sensor": "Sensor mit dem aktuellen Strompreis auswählen. Bei Tibber den Preissensor, bei Octopus den Strompreis-Sensor, bei Awattar/Nordpool den Spotpreis-Sensor.",
+          "cheap_price_threshold": "Preis, unter dem Strom als günstig gilt.",
+          "battery_charge_price_threshold": "Preis, unter dem der Akku aus dem Netz geladen werden darf.",
+          "feed_in_tariff": "Vergütung pro kWh für ins Netz eingespeisten Strom.",
+          "feed_in_tariff_sensor": "Optionaler Sensor für eine dynamische Einspeisevergütung (ersetzt den festen Wert)"
+        }
+      },
+      "forecast": {
+        "title": "Solarprognose",
+        "description": "Solarprognose für die intelligente Planung festlegen.",
+        "data": {
+          "forecast_provider": "Prognoseanbieter",
+          "forecast_sensor": "Sensor Prognose",
+          "forecast_tomorrow_sensor": "Sensor Prognose morgen (optional)",
+          "additional_forecast_sensors": "Weitere Prognosesensoren",
+          "additional_forecast_tomorrow_sensors": "Weitere Prognosesensoren für morgen"
+        },
+        "data_description": {
+          "forecast_provider": "Integration deines Solarprognose-Anbieters auswählen.",
+          "forecast_sensor": "Sensor mit der Solarprognose auswählen. Bei Solcast den Prognosesensor mit detailedForecast-Daten (z. B. sensor.solcast_pv_forecast_forecast_today).",
+          "forecast_tomorrow_sensor": "Optionaler Sensor mit der Gesamtprognose für morgen (z. B. sensor.solcast_pv_forecast_forecast_tomorrow). Ermöglicht die wetterabhängige Vorplanung.",
+          "additional_forecast_sensors": "Prognosen separater PV-Flächen. Doppelte Entity-IDs zählen nur einmal; keinen bereits enthaltenen Summensensor ergänzen.",
+          "additional_forecast_tomorrow_sensors": "Diese Quellen und der einzelne Morgen-Sensor ersetzen gemeinsam den morgigen Anteil der primären Prognosen. Alle morgigen Flächen angeben."
+        }
+      },
+      "battery": {
+        "title": "Akku-Strategie",
+        "description": "Festlegen, wie der Akku neben der Gerätesteuerung verwaltet wird.",
+        "data": {
+          "battery_strategy": "Akku-Strategie",
+          "battery_target_soc": "Ziel-Ladestand (%)",
+          "battery_target_time": "Zielzeit",
+          "allow_grid_charging": "Laden aus dem Netz erlauben",
+          "battery_max_discharge_entity": "Entität für maximale Akku-Entladeleistung",
+          "battery_max_discharge_default": "Standard-Entladeleistung maximal (W)",
+          "min_battery_soc": "Minimaler Akku-Ladestand (%)",
+          "auto_battery_grid_charge": "Akku in günstigen Tarifzeiten automatisch zwangsladen",
+          "battery_grid_charge_power_w": "Leistung der Zwangsladung aus dem Netz (W)",
+          "grid_charge_engage_min_duration_minutes": "Mindestdauer des günstigen Zeitfensters (min)",
+          "inverter_force_charge_enable_entity": "Entität für den Zwangslade-Befehl des Wechselrichters",
+          "inverter_force_charge_enable_engage_value": "Wert zum Starten (z. B. „Forced charge“ oder „on“)",
+          "inverter_force_charge_enable_disengage_value": "Wert zum Beenden (z. B. „Stop (default)“ oder „off“)",
+          "inverter_force_charge_mode_entity": "Entität für den Wechselrichter-Modus (optional, z. B. EMS-Modus)",
+          "inverter_force_charge_mode_engage_value": "Modus-Wert zum Starten (z. B. „Forced mode“)",
+          "inverter_force_charge_mode_disengage_value": "Modus-Wert zum Beenden (z. B. „Self-consumption mode“)",
+          "inverter_force_charge_power_entity": "Entität für die Zwangsladeleistung des Wechselrichters (optional, input_number/number)",
+          "dynamic_battery_charge_enabled": "Dynamische Akkuladung aktivieren",
+          "inverter_battery_max_charge_power_entity": "Entität für maximale Akku-Ladeleistung des Wechselrichters",
+          "battery_max_charge_power_w": "Maximale Akku-Ladeleistung (W)",
+          "battery_trickle_charge_power_w": "Erhaltungsladeleistung des Akkus (W)"
+        },
+        "data_description": {
+          "battery_strategy": "Wie Akkuladung und Gerätesteuerung gegeneinander gewichtet werden.",
+          "battery_target_soc": "Ladestand, den der Akku bis zur Zielzeit erreichen soll.",
+          "battery_target_time": "Uhrzeit, bis zu der der Akku den Ziel-Ladestand erreichen soll.",
+          "allow_grid_charging": "Akku in günstigen Tarifzeiten aus dem Netz laden.",
+          "battery_max_discharge_entity": "Entität, über die die maximale Entladeleistung des Akkus gesteuert wird.",
+          "battery_max_discharge_default": "Maximale Entladeleistung, wenn keine Übersteuerung aktiv ist.",
+          "min_battery_soc": "Fällt der Akku-Ladestand unter diesen Wert, werden alle nicht notwendigen Geräte abgeschaltet und die Akku-Entladung gesperrt. Leer lassen zum Deaktivieren.",
+          "auto_battery_grid_charge": "Wenn aktiviert, wird in günstigen Tarifzeiten automatisch die Zwangsladung gestartet.",
+          "battery_grid_charge_power_w": "Ladeleistung in Watt bei der Zwangsladung aus dem Netz.",
+          "grid_charge_engage_min_duration_minutes": "So viele Minuten muss das günstige Zeitfenster mindestens dauern, damit die Zwangsladung startet.",
+          "inverter_force_charge_enable_entity": "Entität, mit der der Wechselrichter in die Zwangsladung aus dem Netz versetzt bzw. wieder herausgeholt wird (select, switch oder input_boolean).",
+          "inverter_force_charge_enable_engage_value": "Wert, der zum Starten der Zwangsladung gesetzt wird (z. B. „Forced charge“, „on“).",
+          "inverter_force_charge_enable_disengage_value": "Wert, der zum Beenden der Zwangsladung gesetzt wird (z. B. „Stop (default)“, „off“).",
+          "inverter_force_charge_mode_entity": "Optionale zweite Entität für Wechselrichter, die einen eigenen Modus-Befehl brauchen (z. B. EMS-Modus).",
+          "inverter_force_charge_mode_engage_value": "Wert für die Modus-Entität beim Starten der Zwangsladung (z. B. „Forced mode“).",
+          "inverter_force_charge_mode_disengage_value": "Wert für die Modus-Entität beim Beenden der Zwangsladung (z. B. „Self-consumption mode“).",
+          "inverter_force_charge_power_entity": "Optionale Zahlen-Entität, mit der die Zwangsladeleistung am Wechselrichter vorgegeben wird.",
+          "dynamic_battery_charge_enabled": "Wenn aktiviert, schreibt die Integration in jedem Durchlauf einen Wattwert in die Wechselrichter-Entität, um die Akkuladung anhand einer aus der Prognose abgeleiteten Kurve und der Einspeisegrenze zu drosseln oder zu maximieren. Benötigt einen Prognoseanbieter, die Akkukapazität, einen Ladestand-Sensor und eine Einspeisegrenze. Standardmäßig aus.",
+          "inverter_battery_max_charge_power_entity": "Beschreibbare Entität, die die maximale Akku-Ladeleistung in Watt übernimmt. Muss eine number- oder input_number-Entität sein. „Akku zuerst“ beachtet auch ihren aktuellen Grenzwert, einschließlich null.",
+          "battery_max_charge_power_w": "Maximale Akku-Ladeleistung in Watt. Begrenzt auch die Reservierung für „Akku zuerst“ unterhalb des Ziel-Ladestands. Eine konfigurierte Ladegrenze-Entität begrenzt die Reservierung zusätzlich; ohne Maximum wird nur die gemessene Ladeleistung geschützt.",
+          "battery_trickle_charge_power_w": "Kleinster Wert, den die Integration schreibt, wenn das Laden am Morgen aufgeschoben wird. Standard 100 W, weil manche Geräte genau 0 nicht annehmen."
+        }
+      },
+      "settings": {
+        "title": "Allgemeine Einstellungen",
+        "description": "Allgemeines Verhalten, Aktualisierungsintervalle und Benachrichtigungen festlegen.",
+        "data": {
+          "export_limit": "Einspeisegrenze (W)",
+          "off_threshold": "Schwelle zum Abschalten",
+          "controller_interval": "Aktualisierungsintervall der Regelung",
+          "planner_interval": "Aktualisierungsintervall der Planung",
+          "plan_influence": "Einfluss des Plans",
+          "enable_preemption": "Vorrangregelung nach Priorität aktivieren",
+          "notification_service": "Benachrichtigungsdienst",
+          "notify_appliance_on": "Benachrichtigen, wenn ein Gerät eingeschaltet wird",
+          "notify_appliance_off": "Benachrichtigen, wenn ein Gerät ausgeschaltet wird",
+          "notify_daily_summary": "Tägliche Zusammenfassung senden",
+          "on_threshold": "Standardpuffer zum Einschalten"
+        },
+        "data_description": {
+          "export_limit": "Maximal erlaubte Einspeiseleistung ins Netz (0 = keine Grenze).",
+          "off_threshold": "Schaltschwelle von −500 bis +500 W. Positive Werte lassen bei Solarstarts und Stromanpassungen einen Einspeisepuffer frei.",
+          "controller_interval": "Wie oft die Regelung die Geräte prüft und anpasst.",
+          "planner_interval": "Wie oft der Tagesplan neu berechnet wird.",
+          "plan_influence": "Wie stark der 24-Stunden-Plan die laufenden Entscheidungen beeinflusst. „Light“ senkt die Einschaltschwellen, wenn der Plan Überschuss erwartet. „Plan follows“ plant Geräte aktiv anhand von Prognose und Tarif ein. „None“ schaltet den Einfluss ab (rein reaktive Regelung).",
+          "enable_preemption": "Wenn aktiviert, können Geräte mit niedrigerer Priorität abgeschaltet werden, um Geräte mit höherer Priorität zu starten, für die der Überschuss sonst nicht reicht. Deaktivieren für eine einfache Zuteilung nach Priorität.",
+          "notification_service": "Benachrichtigungsdienst in Home Assistant (z. B. notify.mobile_app_phone)",
+          "notify_appliance_on": "Benachrichtigung senden, wenn die Integration ein Gerät einschaltet.",
+          "notify_appliance_off": "Benachrichtigung senden, wenn die Integration ein Gerät ausschaltet.",
+          "notify_daily_summary": "Um Mitternacht eine Zusammenfassung mit den Energiewerten des Tages senden.",
+          "on_threshold": "Optionaler Standardwert in Watt. Verbraucherspezifische Werte haben Vorrang. Leer erhält die Standardwerte: 200 W für feste Lasten, 50 W für dynamische Verbraucher."
+        }
       }
     },
-    "number": {
-      "cheap_price_threshold": {
-        "name": "Preisgrenze für günstigen Strom"
-      },
-      "battery_charge_price_threshold": {
-        "name": "Preisgrenze für Batterieladung"
-      }
-    }
-  },
-  "selector": {
-    "enable_condition_mode": {
-      "options": {
-        "start_only": "Nur vor dem Start",
-        "while_running": "Vor dem Start und während des Betriebs"
-      }
+    "error": {
+      "invalid_voltage": "Die Netzspannung muss zwischen 100 V und 500 V liegen.",
+      "no_grid_sensor": "Mindestens einer dieser Sensoren wird benötigt: Netzeinspeisung, Netzbezug/-einspeisung (kombiniert) oder Hausverbrauch.",
+      "missing_price_sensor": "Wenn ein Tarifanbieter gewählt ist, wird ein Preissensor benötigt.",
+      "missing_forecast_sensor": "Wenn ein Prognoseanbieter gewählt ist, wird ein Prognosesensor benötigt.",
+      "invalid_soc": "Der Ladestand muss zwischen 0 % und 100 % liegen.",
+      "missing_inverter_battery_charge_entity": "Bei dynamischer Akkuladung wird eine Entität für die maximale Akku-Ladeleistung benötigt.",
+      "missing_battery_max_charge_power": "Bei dynamischer Akkuladung wird die maximale Akku-Ladeleistung benötigt.",
+      "battery_max_charge_below_trickle": "Die maximale Akku-Ladeleistung muss größer als die Erhaltungsladeleistung sein.",
+      "missing_export_limit_for_dynamic_charge": "Bei dynamischer Akkuladung muss eine Einspeisegrenze gesetzt sein."
+    },
+    "abort": {
+      "already_configured": "Die PV-Überschussregelung ist bereits eingerichtet."
     }
   },
   "config_subentries": {
     "appliance": {
+      "title": "Gerät",
+      "description": "Gerät hinzufügen, das nach PV-Überschuss oder günstigem Netzstrom gesteuert wird.",
       "step": {
-        "current": {
+        "user": {
+          "title": "Gerät hinzufügen",
+          "description": "Grunddaten und Leistungsprofil des Geräts festlegen.",
           "data": {
-            "phase_count_entity": "Sensor für die tatsächliche Phasenzahl"
+            "appliance_name": "Gerätename",
+            "appliance_entity": "Geräte-Entität",
+            "appliance_priority": "Priorität (1–1000)",
+            "nominal_power": "Nennleistung (W)",
+            "actual_power_entity": "Sensor tatsächliche Leistung",
+            "phases": "Anzahl der Phasen"
           },
           "data_description": {
-            "phase_count_entity": "Optionaler ganzzahliger Wert von 1 bis 3 für die Leistungsberechnung. Bei 0 oder unbekannt bleibt der letzte gültige Wert erhalten; beim Start gilt die konfigurierte Phasenzahl. Schaltet keine Hardwarephasen um."
+            "appliance_name": "Ein Anzeigename für das Gerät.",
+            "appliance_entity": "Der Schalter bzw. die steuerbare Entität des Geräts.",
+            "appliance_priority": "Niedrigere Zahl = höhere Priorität. Geräte mit höherer Priorität bekommen den Überschuss zuerst.",
+            "nominal_power": "Die Nennleistung des Geräts in Watt.",
+            "actual_power_entity": "Optionaler Sensor mit dem tatsächlichen Verbrauch (W oder kW – wird automatisch umgerechnet).",
+            "phases": "Anzahl der Phasen, die das Gerät nutzt."
           }
         },
-        "reconfigure_current": {
+        "current": {
+          "title": "Dynamische Stromregelung",
+          "description": "Dynamische Stromregelung für Geräte mit veränderlicher Leistung wie Wallboxen festlegen.",
           "data": {
+            "dynamic_current": "Dynamische Stromregelung aktivieren",
+            "current_entity": "Entität für die Stromvorgabe",
+            "min_current": "Mindeststrom (A)",
+            "max_current": "Maximalstrom (A)",
+            "current_step": "Schrittweite Strom (A)",
+            "cheap_grid_target_current": "Zielstrom im günstigen Zeitfenster (A)",
+            "ev_soc_entity": "Sensor Ladestand E-Auto",
+            "ev_connected_entity": "Sensor E-Auto verbunden",
+            "ev_target_soc": "Ziel-Ladestand E-Auto",
+            "current_update_interval": "Mindestabstand für Stromerhöhungen (s)",
+            "current_min_change": "Kleinste Stromerhöhung (A)",
             "phase_count_entity": "Sensor für die tatsächliche Phasenzahl"
           },
           "data_description": {
+            "dynamic_current": "Aktivieren, um das Gerät über den Ladestrom statt nur Ein/Aus zu steuern.",
+            "current_entity": "Zahlen-Entität, mit der der Ladestrom vorgegeben wird.",
+            "min_current": "Kleinster Betriebsstrom in Ampere.",
+            "max_current": "Größter Betriebsstrom in Ampere.",
+            "current_step": "Schrittweite der Stromanpassung: 0,1 A für feine Regelung, 1,0 A für ganze Ampere. An die vom Gerät unterstützte Auflösung anpassen.",
+            "cheap_grid_target_current": "Zielstrom in günstigen Tarifzeiten, wenn Netzzuschuss aktiviert ist. Standard ist der Maximalstrom, begrenzt durch die maximale Netzleistung (falls gesetzt). Leer lassen, um den Mindeststrom zu verwenden (bisheriges Verhalten).",
+            "ev_soc_entity": "Sensor mit dem Akku-Ladestand des E-Autos.",
+            "ev_connected_entity": "Binärsensor, der anzeigt, ob das E-Auto angesteckt ist.",
+            "ev_target_soc": "Laden beenden, wenn das E-Auto diesen Ladestand erreicht (%)",
+            "current_update_interval": "Automatische Erhöhungen nach einer erfolgreichen Stromänderung verzögern. Senkungen und manuelle Übersteuerungen bleiben sofort wirksam. 0 schaltet die Verzögerung ab.",
+            "current_min_change": "Automatische Erhöhungen unter diesem Wert ignorieren. Senkungen bleiben sofort wirksam. 0 schaltet die Untergrenze ab.",
             "phase_count_entity": "Optionaler ganzzahliger Wert von 1 bis 3 für die Leistungsberechnung. Bei 0 oder unbekannt bleibt der letzte gültige Wert erhalten; beim Start gilt die konfigurierte Phasenzahl. Schaltet keine Hardwarephasen um."
           }
         },
         "constraints": {
+          "title": "Einschränkungen & Netz",
+          "description": "Laufzeit-Einschränkungen, Netzzuschuss und Großverbraucher festlegen.",
           "data": {
+            "switch_interval": "Mindestabstand zwischen Schaltvorgängen (s)",
+            "averaging_window": "Mittelungszeitraum (s)",
+            "on_only": "Nur einschalten (nie ausschalten)",
+            "protect_from_preemption": "Vor Vorrangregelung schützen",
+            "min_daily_runtime": "Mindestlaufzeit pro Tag (min)",
+            "max_daily_runtime": "Maximale Laufzeit pro Tag (min)",
+            "max_daily_activations": "Maximale Einschaltungen pro Tag",
+            "on_threshold": "Einschaltpuffer (W)",
+            "completion_power_threshold": "Leistungsschwelle für „fertig“ (W)",
+            "schedule_deadline": "Frist",
+            "start_after": "Frühestens ab",
+            "end_before": "Spätestens bis",
+            "allow_grid_supplement": "Netzzuschuss erlauben",
+            "max_grid_power": "Maximale Netzleistung (W)",
+            "cheap_price_threshold": "Schwelle für günstigen Strom",
+            "is_big_consumer": "Großverbraucher",
+            "battery_discharge_override": "Akku-Entladeleistung bei Betrieb (W)",
+            "requires_appliance": "Benötigt Gerät",
+            "helper_only": "Nur als Hilfsgerät betreiben",
             "enable_condition_entity": "Freigabebedingung",
             "enable_condition_mode": "Verhalten der Freigabebedingung",
             "start_delay": "Verzögerung für Solarstarts",
@@ -53,6 +260,25 @@
             "require_contiguous_runtime": "Zusammenhängende Laufzeit erforderlich"
           },
           "data_description": {
+            "switch_interval": "Mindestzeit zwischen Ein- und Ausschalten dieses Geräts.",
+            "averaging_window": "Eigener Mittelungszeitraum für die Überschussberechnung. Kürzere Zeiträume reagieren schneller, schalten aber öfter. Leer lassen für den globalen Standard (1800 Sekunden / 30 Minuten).",
+            "on_only": "Wenn aktiviert, wird das Gerät nur eingeschaltet und nie automatisch ausgeschaltet.",
+            "protect_from_preemption": "Wenn aktiviert, wird dieses Gerät nie zugunsten eines Geräts mit höherer Priorität abgeschaltet.",
+            "min_daily_runtime": "So viele Minuten soll das Gerät pro Tag mindestens laufen.",
+            "max_daily_runtime": "So viele Minuten darf das Gerät pro Tag höchstens laufen.",
+            "max_daily_activations": "So oft darf das Gerät pro Tag höchstens eingeschaltet werden. Leer lassen für unbegrenzt.",
+            "on_threshold": "Zusätzlicher Überschuss (Watt) über dem Bedarf des Geräts, ab dem eingeschaltet wird. Leer lassen für den Standard (200 W, bei dynamischem Strom 50 W).",
+            "completion_power_threshold": "Leistung (Watt), unter der das Gerät als fertig gilt. Zeiten unter dieser Schwelle zählen dann nicht zur Tageslaufzeit. Leer lassen zum Deaktivieren.",
+            "schedule_deadline": "Uhrzeit, bis zu der die Mindestlaufzeit erreicht sein muss.",
+            "start_after": "Früheste Uhrzeit, ab der das Gerät laufen darf. Leer lassen für keine Einschränkung.",
+            "end_before": "Späteste Uhrzeit, bis zu der das Gerät laufen darf. Leer lassen für keine Einschränkung.",
+            "allow_grid_supplement": "Bei günstigem Strompreis Netzstrom verwenden. Die Preisschwelle lässt sich unten festlegen, sonst gilt die allgemeine Schwelle für günstigen Strom.",
+            "max_grid_power": "Maximale Leistung in Watt, die beim Netzzuschuss aus dem Netz bezogen wird.",
+            "cheap_price_threshold": "Preisschwelle, unter der dieses Gerät Netzzuschuss bekommt. Leer lassen für die allgemeine Schwelle.",
+            "is_big_consumer": "Als Großverbraucher markieren, um die Akku-Entladung während des Betriebs zu steuern. Die Grenze unter „Akku-Entladeleistung bei Betrieb“ festlegen.",
+            "battery_discharge_override": "Maximale Akku-Entladeleistung (Watt), solange dieses Gerät läuft.",
+            "requires_appliance": "Gerät, das laufen muss, bevor dieses starten darf – z. B. braucht die Pool-Wärmepumpe die Poolpumpe.",
+            "helper_only": "Wenn aktiviert, läuft dieses Gerät nur, wenn ein anderes Gerät es als benötigtes Gerät angibt. Allein wegen Überschuss läuft es nie.",
             "enable_condition_entity": "Optionaler Binärsensor oder Eingabe-Schalter. Aus oder unbekannt verhindert automatische Starts.",
             "enable_condition_mode": "Nur vor dem Start oder zusätzlich während des Betriebs prüfen. Im zweiten Modus wird bei fehlender Freigabe auch ein bereits laufender Nur-Einschalten-Verbraucher gestoppt. Manuelle Übersteuerung hat Vorrang.",
             "start_delay": "Sekunden mit durchgehend ausreichend zugeteilter Solarleistung vor dem Start. Günstiger Netzstrom, zwingende Laufzeitfristen und manuelle Übersteuerung umgehen die Verzögerung. Bei Hilfsgeräten diese Einstellung am abhängigen Verbraucher vornehmen.",
@@ -60,8 +286,81 @@
             "require_contiguous_runtime": "Begonnenen Bedarf auch bei sinkender Solarleistung fortsetzen. Erfordert ein positives Tagesmaximum; Sicherheitsgrenzen bleiben wirksam."
           }
         },
-        "reconfigure_constraints": {
+        "reconfigure_basic": {
+          "title": "Gerät bearbeiten",
+          "description": "Grunddaten und Leistungsprofil des Geräts ändern.",
           "data": {
+            "appliance_name": "Gerätename",
+            "appliance_entity": "Geräte-Entität",
+            "appliance_priority": "Priorität (1–1000)",
+            "nominal_power": "Nennleistung (W)",
+            "actual_power_entity": "Sensor tatsächliche Leistung",
+            "phases": "Anzahl der Phasen"
+          },
+          "data_description": {
+            "appliance_name": "Ein Anzeigename für das Gerät.",
+            "appliance_entity": "Der Schalter bzw. die steuerbare Entität des Geräts.",
+            "appliance_priority": "Niedrigere Zahl = höhere Priorität. Geräte mit höherer Priorität bekommen den Überschuss zuerst.",
+            "nominal_power": "Die Nennleistung des Geräts in Watt.",
+            "actual_power_entity": "Optionaler Sensor mit dem tatsächlichen Verbrauch (W oder kW – wird automatisch umgerechnet).",
+            "phases": "Anzahl der Phasen, die das Gerät nutzt."
+          }
+        },
+        "reconfigure_current": {
+          "title": "Dynamische Stromregelung bearbeiten",
+          "description": "Einstellungen der dynamischen Stromregelung ändern.",
+          "data": {
+            "dynamic_current": "Dynamische Stromregelung aktivieren",
+            "current_entity": "Entität für die Stromvorgabe",
+            "min_current": "Mindeststrom (A)",
+            "max_current": "Maximalstrom (A)",
+            "current_step": "Schrittweite Strom (A)",
+            "cheap_grid_target_current": "Zielstrom im günstigen Zeitfenster (A)",
+            "ev_soc_entity": "Sensor Ladestand E-Auto",
+            "ev_connected_entity": "Sensor E-Auto verbunden",
+            "ev_target_soc": "Ziel-Ladestand E-Auto",
+            "current_update_interval": "Mindestabstand für Stromerhöhungen (s)",
+            "current_min_change": "Kleinste Stromerhöhung (A)",
+            "phase_count_entity": "Sensor für die tatsächliche Phasenzahl"
+          },
+          "data_description": {
+            "dynamic_current": "Aktivieren, um das Gerät über den Ladestrom statt nur Ein/Aus zu steuern.",
+            "current_entity": "Zahlen-Entität, mit der der Ladestrom vorgegeben wird.",
+            "min_current": "Kleinster Betriebsstrom in Ampere.",
+            "max_current": "Größter Betriebsstrom in Ampere.",
+            "current_step": "Schrittweite der Stromanpassung: 0,1 A für feine Regelung, 1,0 A für ganze Ampere. An die vom Gerät unterstützte Auflösung anpassen.",
+            "cheap_grid_target_current": "Zielstrom in günstigen Tarifzeiten, wenn Netzzuschuss aktiviert ist. Standard ist der Maximalstrom, begrenzt durch die maximale Netzleistung (falls gesetzt). Leer lassen, um den Mindeststrom zu verwenden (bisheriges Verhalten).",
+            "ev_soc_entity": "Sensor mit dem Akku-Ladestand des E-Autos.",
+            "ev_connected_entity": "Binärsensor, der anzeigt, ob das E-Auto angesteckt ist.",
+            "ev_target_soc": "Laden beenden, wenn das E-Auto diesen Ladestand erreicht (%)",
+            "current_update_interval": "Automatische Erhöhungen nach einer erfolgreichen Stromänderung verzögern. Senkungen und manuelle Übersteuerungen bleiben sofort wirksam. 0 schaltet die Verzögerung ab.",
+            "current_min_change": "Automatische Erhöhungen unter diesem Wert ignorieren. Senkungen bleiben sofort wirksam. 0 schaltet die Untergrenze ab.",
+            "phase_count_entity": "Optionaler ganzzahliger Wert von 1 bis 3 für die Leistungsberechnung. Bei 0 oder unbekannt bleibt der letzte gültige Wert erhalten; beim Start gilt die konfigurierte Phasenzahl. Schaltet keine Hardwarephasen um."
+          }
+        },
+        "reconfigure_constraints": {
+          "title": "Einschränkungen & Netz bearbeiten",
+          "description": "Laufzeit-Einschränkungen, Netzzuschuss und Großverbraucher ändern.",
+          "data": {
+            "switch_interval": "Mindestabstand zwischen Schaltvorgängen (s)",
+            "averaging_window": "Mittelungszeitraum (s)",
+            "on_only": "Nur einschalten (nie ausschalten)",
+            "protect_from_preemption": "Vor Vorrangregelung schützen",
+            "min_daily_runtime": "Mindestlaufzeit pro Tag (min)",
+            "max_daily_runtime": "Maximale Laufzeit pro Tag (min)",
+            "max_daily_activations": "Maximale Einschaltungen pro Tag",
+            "on_threshold": "Einschaltpuffer (W)",
+            "completion_power_threshold": "Leistungsschwelle für „fertig“ (W)",
+            "schedule_deadline": "Frist",
+            "start_after": "Frühestens ab",
+            "end_before": "Spätestens bis",
+            "allow_grid_supplement": "Netzzuschuss erlauben",
+            "max_grid_power": "Maximale Netzleistung (W)",
+            "cheap_price_threshold": "Schwelle für günstigen Strom",
+            "is_big_consumer": "Großverbraucher",
+            "battery_discharge_override": "Akku-Entladeleistung bei Betrieb (W)",
+            "requires_appliance": "Benötigt Gerät",
+            "helper_only": "Nur als Hilfsgerät betreiben",
             "enable_condition_entity": "Freigabebedingung",
             "enable_condition_mode": "Verhalten der Freigabebedingung",
             "start_delay": "Verzögerung für Solarstarts",
@@ -69,6 +368,25 @@
             "require_contiguous_runtime": "Zusammenhängende Laufzeit erforderlich"
           },
           "data_description": {
+            "switch_interval": "Mindestzeit zwischen Ein- und Ausschalten dieses Geräts.",
+            "averaging_window": "Eigener Mittelungszeitraum für die Überschussberechnung. Kürzere Zeiträume reagieren schneller, schalten aber öfter. Leer lassen für den globalen Standard (1800 Sekunden / 30 Minuten).",
+            "on_only": "Wenn aktiviert, wird das Gerät nur eingeschaltet und nie automatisch ausgeschaltet.",
+            "protect_from_preemption": "Wenn aktiviert, wird dieses Gerät nie zugunsten eines Geräts mit höherer Priorität abgeschaltet.",
+            "min_daily_runtime": "So viele Minuten soll das Gerät pro Tag mindestens laufen.",
+            "max_daily_runtime": "So viele Minuten darf das Gerät pro Tag höchstens laufen.",
+            "max_daily_activations": "So oft darf das Gerät pro Tag höchstens eingeschaltet werden. Leer lassen für unbegrenzt.",
+            "on_threshold": "Zusätzlicher Überschuss (Watt) über dem Bedarf des Geräts, ab dem eingeschaltet wird. Leer lassen für den Standard (200 W, bei dynamischem Strom 50 W).",
+            "completion_power_threshold": "Leistung (Watt), unter der das Gerät als fertig gilt. Zeiten unter dieser Schwelle zählen dann nicht zur Tageslaufzeit. Leer lassen zum Deaktivieren.",
+            "schedule_deadline": "Uhrzeit, bis zu der die Mindestlaufzeit erreicht sein muss.",
+            "start_after": "Früheste Uhrzeit, ab der das Gerät laufen darf. Leer lassen für keine Einschränkung.",
+            "end_before": "Späteste Uhrzeit, bis zu der das Gerät laufen darf. Leer lassen für keine Einschränkung.",
+            "allow_grid_supplement": "Bei günstigem Strompreis Netzstrom verwenden. Die Preisschwelle lässt sich unten festlegen, sonst gilt die allgemeine Schwelle für günstigen Strom.",
+            "max_grid_power": "Maximale Leistung in Watt, die beim Netzzuschuss aus dem Netz bezogen wird.",
+            "cheap_price_threshold": "Preisschwelle, unter der dieses Gerät Netzzuschuss bekommt. Leer lassen für die allgemeine Schwelle.",
+            "is_big_consumer": "Als Großverbraucher markieren, um die Akku-Entladung während des Betriebs zu steuern. Die Grenze unter „Akku-Entladeleistung bei Betrieb“ festlegen.",
+            "battery_discharge_override": "Maximale Akku-Entladeleistung (Watt), solange dieses Gerät läuft.",
+            "requires_appliance": "Gerät, das laufen muss, bevor dieses starten darf – z. B. braucht die Pool-Wärmepumpe die Poolpumpe.",
+            "helper_only": "Wenn aktiviert, läuft dieses Gerät nur, wenn ein anderes Gerät es als benötigtes Gerät angibt. Allein wegen Überschuss läuft es nie.",
             "enable_condition_entity": "Optionaler Binärsensor oder Eingabe-Schalter. Aus oder unbekannt verhindert automatische Starts.",
             "enable_condition_mode": "Nur vor dem Start oder zusätzlich während des Betriebs prüfen. Im zweiten Modus wird bei fehlender Freigabe auch ein bereits laufender Nur-Einschalten-Verbraucher gestoppt. Manuelle Übersteuerung hat Vorrang.",
             "start_delay": "Sekunden mit durchgehend ausreichend zugeteilter Solarleistung vor dem Start. Günstiger Netzstrom, zwingende Laufzeitfristen und manuelle Übersteuerung umgehen die Verzögerung. Bei Hilfsgeräten diese Einstellung am abhängigen Verbraucher vornehmen.",
@@ -78,55 +396,356 @@
         }
       },
       "error": {
-        "helper_only_with_gate": "Hilfsgeräte dürfen keine eigene Freigabebedingung oder Startverzögerung haben. Am abhängigen Verbraucher konfigurieren."
-      }
-    }
-  },
-  "config": {
-    "step": {
-      "settings": {
-        "data": {
-          "on_threshold": "Standardpuffer zum Einschalten",
-          "off_threshold": "Schwelle zum Abschalten"
-        },
-        "data_description": {
-          "on_threshold": "Optionaler Standardwert in Watt. Verbraucherspezifische Werte haben Vorrang. Leer erhält die Standardwerte: 200 W für feste Lasten, 50 W für dynamische Verbraucher.",
-          "off_threshold": "Schaltschwelle von −500 bis +500 W. Positive Werte lassen bei Solarstarts und Stromanpassungen einen Einspeisepuffer frei."
-        }
+        "missing_name": "Ein Gerätename ist erforderlich.",
+        "missing_entity": "Eine Geräte-Entität muss ausgewählt werden.",
+        "invalid_power": "Die Nennleistung muss größer als 0 sein.",
+        "missing_current_entity": "Bei dynamischer Stromregelung wird eine Entität für die Stromvorgabe benötigt.",
+        "invalid_current_range": "Der Mindeststrom muss kleiner als der Maximalstrom sein.",
+        "invalid_runtime_range": "Die Mindestlaufzeit darf nicht größer als die maximale Laufzeit sein.",
+        "missing_max_grid_power": "Bei aktiviertem Netzzuschuss wird die maximale Netzleistung benötigt.",
+        "suggest_big_consumer": "Dieses Gerät braucht 3000 W oder mehr. Überlege, „Großverbraucher“ zu aktivieren, damit der Akku währenddessen nicht entladen wird. Erneut absenden, um die Einstellung beizubehalten.",
+        "cheap_grid_target_current_requires_dynamic": "Der Zielstrom im günstigen Zeitfenster gibt es nur bei dynamischer Stromregelung. Diese aktivieren oder das Feld leer lassen.",
+        "circular_dependency": "Zirkuläre Abhängigkeit: Das gewählte Gerät benötigt bereits dieses Gerät.",
+        "helper_only_with_requires": "Ein Gerät kann nicht gleichzeitig Hilfsgerät sein und selbst ein Gerät benötigen. Entweder „Benötigt Gerät“ leeren oder „Nur als Hilfsgerät betreiben“ abwählen.",
+        "helper_only_with_gate": "Hilfsgeräte dürfen keine eigene Freigabebedingung oder Startverzögerung haben. Am abhängigen Verbraucher konfigurieren.",
+        "runtime_source_conflict": "Eine Restlaufzeit-Entität kann nicht mit einer festen Mindestlaufzeit größer 0 kombiniert werden.",
+        "contiguous_requires_maximum": "Durchgehende Laufzeit erfordert eine maximale Tageslaufzeit größer 0.",
+        "helper_only_with_runtime": "Reine Hilfsgeräte können keinen eigenen Laufzeitbedarf haben."
       },
-      "forecast": {
-        "data": {
-          "additional_forecast_sensors": "Weitere Prognosesensoren",
-          "additional_forecast_tomorrow_sensors": "Weitere Prognosesensoren für morgen"
-        },
-        "data_description": {
-          "additional_forecast_sensors": "Prognosen separater PV-Flächen. Doppelte Entity-IDs zählen nur einmal; keinen bereits enthaltenen Summensensor ergänzen.",
-          "additional_forecast_tomorrow_sensors": "Diese Quellen und der einzelne Morgen-Sensor ersetzen gemeinsam den morgigen Anteil der primären Prognosen. Alle morgigen Flächen angeben."
-        }
+      "abort": {
+        "reconfigure_successful": "Gerätekonfiguration erfolgreich gespeichert.",
+        "reconfigure_not_supported": "Neu konfigurieren wird von dieser Home-Assistant-Version nicht unterstützt. Bitte das Gerät löschen und neu hinzufügen."
       }
     }
   },
   "options": {
     "step": {
-      "settings": {
+      "user": {
+        "title": "Wechselrichter einrichten",
+        "description": "Wechselrichtertyp und Netzspannung ändern.",
         "data": {
-          "on_threshold": "Standardpuffer zum Einschalten",
-          "off_threshold": "Schwelle zum Abschalten"
+          "inverter_type": "Wechselrichtertyp",
+          "grid_voltage": "Netzspannung (V)"
         },
         "data_description": {
-          "on_threshold": "Optionaler Standardwert in Watt. Verbraucherspezifische Werte haben Vorrang. Leer erhält die Standardwerte: 200 W für feste Lasten, 50 W für dynamische Verbraucher.",
-          "off_threshold": "Schaltschwelle von −500 bis +500 W. Positive Werte lassen bei Solarstarts und Stromanpassungen einen Einspeisepuffer frei."
+          "inverter_type": "„Hybrid“ wählen, wenn am Wechselrichter ein Akku angeschlossen ist.",
+          "grid_voltage": "Deine Netzspannung (in Europa meist 230 V, in Nordamerika 120 V)."
+        }
+      },
+      "sensors": {
+        "title": "Sensorzuordnung",
+        "description": "Sensorzuordnung ändern.",
+        "data": {
+          "pv_power": "Sensor PV-Erzeugungsleistung",
+          "grid_export": "Sensor Netzeinspeisung",
+          "import_export_power": "Sensor Netzbezug/-einspeisung (kombiniert)",
+          "load_power": "Sensor Hausverbrauch",
+          "battery_soc": "Sensor Akku-Ladestand",
+          "battery_power": "Sensor Akkuleistung (kombiniert)",
+          "battery_charge_power": "Sensor Akku-Ladeleistung",
+          "battery_discharge_power": "Sensor Akku-Entladeleistung",
+          "battery_capacity": "Akkukapazität (kWh)"
+        },
+        "data_description": {
+          "pv_power": "Sensor mit der aktuellen PV-Erzeugung (W oder kW – wird automatisch umgerechnet).",
+          "grid_export": "Sensor mit der ins Netz eingespeisten Leistung (W oder kW – wird automatisch umgerechnet).",
+          "import_export_power": "Kombinierter Sensor: positiv = Einspeisung, negativ = Bezug (W oder kW – wird automatisch umgerechnet). Statt des Einspeisungs-Sensors verwenden, wenn dein Wechselrichter einen kombinierten Sensor liefert.",
+          "load_power": "Sensor mit dem gesamten Hausverbrauch (W oder kW – wird automatisch umgerechnet).",
+          "battery_soc": "Sensor mit dem Akku-Ladestand in Prozent.",
+          "battery_power": "Kombinierter Sensor: positiv = Laden, negativ = Entladen (W oder kW – wird automatisch umgerechnet). Entweder diesen ODER die getrennten Lade-/Entlade-Sensoren unten verwenden.",
+          "battery_charge_power": "Sensor mit der Akku-Ladeleistung (W oder kW – wird automatisch umgerechnet). Zusammen mit dem Entlade-Sensor als Alternative zum kombinierten Akkuleistungs-Sensor.",
+          "battery_discharge_power": "Sensor mit der Akku-Entladeleistung (W oder kW – wird automatisch umgerechnet). Zusammen mit dem Lade-Sensor als Alternative zum kombinierten Akkuleistungs-Sensor.",
+          "battery_capacity": "Gesamte nutzbare Akkukapazität in Kilowattstunden."
+        }
+      },
+      "energy": {
+        "title": "Strompreise",
+        "description": "Stromtarif ändern.",
+        "data": {
+          "tariff_provider": "Tarifanbieter",
+          "price_sensor": "Sensor Strompreis",
+          "cheap_price_threshold": "Schwelle für günstigen Strom",
+          "battery_charge_price_threshold": "Preisschwelle für Akkuladung",
+          "feed_in_tariff": "Einspeisevergütung",
+          "feed_in_tariff_sensor": "Sensor Einspeisevergütung"
+        },
+        "data_description": {
+          "tariff_provider": "Integration deines Strompreis-Anbieters auswählen.",
+          "price_sensor": "Sensor mit dem aktuellen Strompreis auswählen. Bei Tibber den Preissensor, bei Octopus den Strompreis-Sensor, bei Awattar/Nordpool den Spotpreis-Sensor.",
+          "cheap_price_threshold": "Preis, unter dem Strom als günstig gilt.",
+          "battery_charge_price_threshold": "Preis, unter dem der Akku aus dem Netz geladen werden darf.",
+          "feed_in_tariff": "Vergütung pro kWh für ins Netz eingespeisten Strom.",
+          "feed_in_tariff_sensor": "Optionaler Sensor für eine dynamische Einspeisevergütung (ersetzt den festen Wert)"
         }
       },
       "forecast": {
+        "title": "Solarprognose",
+        "description": "Solarprognose ändern.",
         "data": {
+          "forecast_provider": "Prognoseanbieter",
+          "forecast_sensor": "Sensor Prognose",
+          "forecast_tomorrow_sensor": "Sensor Prognose morgen (optional)",
           "additional_forecast_sensors": "Weitere Prognosesensoren",
           "additional_forecast_tomorrow_sensors": "Weitere Prognosesensoren für morgen"
         },
         "data_description": {
+          "forecast_provider": "Integration deines Solarprognose-Anbieters auswählen.",
+          "forecast_sensor": "Sensor mit der Solarprognose auswählen. Bei Solcast den Prognosesensor mit detailedForecast-Daten (z. B. sensor.solcast_pv_forecast_forecast_today).",
+          "forecast_tomorrow_sensor": "Optionaler Sensor mit der Gesamtprognose für morgen (z. B. sensor.solcast_pv_forecast_forecast_tomorrow). Ermöglicht die wetterabhängige Vorplanung.",
           "additional_forecast_sensors": "Prognosen separater PV-Flächen. Doppelte Entity-IDs zählen nur einmal; keinen bereits enthaltenen Summensensor ergänzen.",
           "additional_forecast_tomorrow_sensors": "Diese Quellen und der einzelne Morgen-Sensor ersetzen gemeinsam den morgigen Anteil der primären Prognosen. Alle morgigen Flächen angeben."
         }
+      },
+      "battery": {
+        "title": "Akku-Strategie",
+        "description": "Akku-Strategie ändern.",
+        "data": {
+          "battery_strategy": "Akku-Strategie",
+          "battery_target_soc": "Ziel-Ladestand (%)",
+          "battery_target_time": "Zielzeit",
+          "allow_grid_charging": "Laden aus dem Netz erlauben",
+          "battery_max_discharge_entity": "Entität für maximale Akku-Entladeleistung",
+          "battery_max_discharge_default": "Standard-Entladeleistung maximal (W)",
+          "min_battery_soc": "Minimaler Akku-Ladestand (%)",
+          "auto_battery_grid_charge": "Akku in günstigen Tarifzeiten automatisch zwangsladen",
+          "battery_grid_charge_power_w": "Leistung der Zwangsladung aus dem Netz (W)",
+          "grid_charge_engage_min_duration_minutes": "Mindestdauer des günstigen Zeitfensters (min)",
+          "inverter_force_charge_enable_entity": "Entität für den Zwangslade-Befehl des Wechselrichters",
+          "inverter_force_charge_enable_engage_value": "Wert zum Starten (z. B. „Forced charge“ oder „on“)",
+          "inverter_force_charge_enable_disengage_value": "Wert zum Beenden (z. B. „Stop (default)“ oder „off“)",
+          "inverter_force_charge_mode_entity": "Entität für den Wechselrichter-Modus (optional, z. B. EMS-Modus)",
+          "inverter_force_charge_mode_engage_value": "Modus-Wert zum Starten (z. B. „Forced mode“)",
+          "inverter_force_charge_mode_disengage_value": "Modus-Wert zum Beenden (z. B. „Self-consumption mode“)",
+          "inverter_force_charge_power_entity": "Entität für die Zwangsladeleistung des Wechselrichters (optional, input_number/number)",
+          "dynamic_battery_charge_enabled": "Dynamische Akkuladung aktivieren",
+          "inverter_battery_max_charge_power_entity": "Entität für maximale Akku-Ladeleistung des Wechselrichters",
+          "battery_max_charge_power_w": "Maximale Akku-Ladeleistung (W)",
+          "battery_trickle_charge_power_w": "Erhaltungsladeleistung des Akkus (W)"
+        },
+        "data_description": {
+          "battery_strategy": "Wie Akkuladung und Gerätesteuerung gegeneinander gewichtet werden.",
+          "battery_target_soc": "Ladestand, den der Akku bis zur Zielzeit erreichen soll.",
+          "battery_target_time": "Uhrzeit, bis zu der der Akku den Ziel-Ladestand erreichen soll.",
+          "allow_grid_charging": "Akku in günstigen Tarifzeiten aus dem Netz laden.",
+          "battery_max_discharge_entity": "Entität, über die die maximale Entladeleistung des Akkus gesteuert wird.",
+          "battery_max_discharge_default": "Maximale Entladeleistung, wenn keine Übersteuerung aktiv ist.",
+          "min_battery_soc": "Fällt der Akku-Ladestand unter diesen Wert, werden alle nicht notwendigen Geräte abgeschaltet und die Akku-Entladung gesperrt. Leer lassen zum Deaktivieren.",
+          "auto_battery_grid_charge": "Wenn aktiviert, wird in günstigen Tarifzeiten automatisch die Zwangsladung gestartet.",
+          "battery_grid_charge_power_w": "Ladeleistung in Watt bei der Zwangsladung aus dem Netz.",
+          "grid_charge_engage_min_duration_minutes": "So viele Minuten muss das günstige Zeitfenster mindestens dauern, damit die Zwangsladung startet.",
+          "inverter_force_charge_enable_entity": "Entität, mit der der Wechselrichter in die Zwangsladung aus dem Netz versetzt bzw. wieder herausgeholt wird (select, switch oder input_boolean).",
+          "inverter_force_charge_enable_engage_value": "Wert, der zum Starten der Zwangsladung gesetzt wird (z. B. „Forced charge“, „on“).",
+          "inverter_force_charge_enable_disengage_value": "Wert, der zum Beenden der Zwangsladung gesetzt wird (z. B. „Stop (default)“, „off“).",
+          "inverter_force_charge_mode_entity": "Optionale zweite Entität für Wechselrichter, die einen eigenen Modus-Befehl brauchen (z. B. EMS-Modus).",
+          "inverter_force_charge_mode_engage_value": "Wert für die Modus-Entität beim Starten der Zwangsladung (z. B. „Forced mode“).",
+          "inverter_force_charge_mode_disengage_value": "Wert für die Modus-Entität beim Beenden der Zwangsladung (z. B. „Self-consumption mode“).",
+          "inverter_force_charge_power_entity": "Optionale Zahlen-Entität, mit der die Zwangsladeleistung am Wechselrichter vorgegeben wird.",
+          "dynamic_battery_charge_enabled": "Wenn aktiviert, schreibt die Integration in jedem Durchlauf einen Wattwert in die Wechselrichter-Entität, um die Akkuladung anhand einer aus der Prognose abgeleiteten Kurve und der Einspeisegrenze zu drosseln oder zu maximieren. Benötigt einen Prognoseanbieter, die Akkukapazität, einen Ladestand-Sensor und eine Einspeisegrenze. Standardmäßig aus.",
+          "inverter_battery_max_charge_power_entity": "Beschreibbare Entität, die die maximale Akku-Ladeleistung in Watt übernimmt. Muss eine number- oder input_number-Entität sein. „Akku zuerst“ beachtet auch ihren aktuellen Grenzwert, einschließlich null.",
+          "battery_max_charge_power_w": "Maximale Akku-Ladeleistung in Watt. Begrenzt auch die Reservierung für „Akku zuerst“ unterhalb des Ziel-Ladestands. Eine konfigurierte Ladegrenze-Entität begrenzt die Reservierung zusätzlich; ohne Maximum wird nur die gemessene Ladeleistung geschützt.",
+          "battery_trickle_charge_power_w": "Kleinster Wert, den die Integration schreibt, wenn das Laden am Morgen aufgeschoben wird. Standard 100 W, weil manche Geräte genau 0 nicht annehmen."
+        }
+      },
+      "settings": {
+        "title": "Allgemeine Einstellungen",
+        "description": "Allgemeines Verhalten, Aktualisierungsintervalle und Benachrichtigungen ändern.",
+        "data": {
+          "export_limit": "Einspeisegrenze (W)",
+          "off_threshold": "Schwelle zum Abschalten",
+          "controller_interval": "Aktualisierungsintervall der Regelung",
+          "planner_interval": "Aktualisierungsintervall der Planung",
+          "plan_influence": "Einfluss des Plans",
+          "enable_preemption": "Vorrangregelung nach Priorität aktivieren",
+          "notification_service": "Benachrichtigungsdienst",
+          "notify_appliance_on": "Benachrichtigen, wenn ein Gerät eingeschaltet wird",
+          "notify_appliance_off": "Benachrichtigen, wenn ein Gerät ausgeschaltet wird",
+          "notify_daily_summary": "Tägliche Zusammenfassung senden",
+          "on_threshold": "Standardpuffer zum Einschalten"
+        },
+        "data_description": {
+          "export_limit": "Maximal erlaubte Einspeiseleistung ins Netz (0 = keine Grenze).",
+          "off_threshold": "Schaltschwelle von −500 bis +500 W. Positive Werte lassen bei Solarstarts und Stromanpassungen einen Einspeisepuffer frei.",
+          "controller_interval": "Wie oft die Regelung die Geräte prüft und anpasst.",
+          "planner_interval": "Wie oft der Tagesplan neu berechnet wird.",
+          "plan_influence": "Wie stark der 24-Stunden-Plan die laufenden Entscheidungen beeinflusst. „Light“ senkt die Einschaltschwellen, wenn der Plan Überschuss erwartet. „Plan follows“ plant Geräte aktiv anhand von Prognose und Tarif ein. „None“ schaltet den Einfluss ab (rein reaktive Regelung).",
+          "enable_preemption": "Wenn aktiviert, können Geräte mit niedrigerer Priorität abgeschaltet werden, um Geräte mit höherer Priorität zu starten, für die der Überschuss sonst nicht reicht. Deaktivieren für eine einfache Zuteilung nach Priorität.",
+          "notification_service": "Benachrichtigungsdienst in Home Assistant (z. B. notify.mobile_app_phone)",
+          "notify_appliance_on": "Benachrichtigung senden, wenn die Integration ein Gerät einschaltet.",
+          "notify_appliance_off": "Benachrichtigung senden, wenn die Integration ein Gerät ausschaltet.",
+          "notify_daily_summary": "Um Mitternacht eine Zusammenfassung mit den Energiewerten des Tages senden.",
+          "on_threshold": "Optionaler Standardwert in Watt. Verbraucherspezifische Werte haben Vorrang. Leer erhält die Standardwerte: 200 W für feste Lasten, 50 W für dynamische Verbraucher."
+        }
+      }
+    },
+    "error": {
+      "invalid_voltage": "Die Netzspannung muss zwischen 100 V und 500 V liegen.",
+      "no_grid_sensor": "Mindestens einer dieser Sensoren wird benötigt: Netzeinspeisung, Netzbezug/-einspeisung (kombiniert) oder Hausverbrauch.",
+      "missing_price_sensor": "Wenn ein Tarifanbieter gewählt ist, wird ein Preissensor benötigt.",
+      "missing_forecast_sensor": "Wenn ein Prognoseanbieter gewählt ist, wird ein Prognosesensor benötigt.",
+      "invalid_soc": "Der Ladestand muss zwischen 0 % und 100 % liegen.",
+      "missing_inverter_battery_charge_entity": "Bei dynamischer Akkuladung wird eine Entität für die maximale Akku-Ladeleistung benötigt.",
+      "missing_battery_max_charge_power": "Bei dynamischer Akkuladung wird die maximale Akku-Ladeleistung benötigt.",
+      "battery_max_charge_below_trickle": "Die maximale Akku-Ladeleistung muss größer als die Erhaltungsladeleistung sein.",
+      "missing_export_limit_for_dynamic_charge": "Bei dynamischer Akkuladung muss eine Einspeisegrenze gesetzt sein."
+    }
+  },
+  "entity": {
+    "switch": {
+      "appliance_paused": {
+        "name": "Pausiert"
+      },
+      "allow_grid_supplement": {
+        "name": "Netzzuschuss erlauben"
+      },
+      "control_enabled": {
+        "name": "Regelung aktiv"
+      },
+      "force_charge": {
+        "name": "Akku-Zwangsladung"
+      },
+      "appliance_enabled": {
+        "name": "Aktiviert"
+      },
+      "appliance_override": {
+        "name": "Manuell übersteuern"
+      }
+    },
+    "number": {
+      "cheap_price_threshold": {
+        "name": "Schwelle für günstigen Strom"
+      },
+      "battery_charge_price_threshold": {
+        "name": "Preisschwelle für Akkuladung"
+      },
+      "appliance_priority": {
+        "name": "Priorität"
+      },
+      "appliance_cheap_price_threshold": {
+        "name": "Schwelle für günstigen Strom"
+      },
+      "min_daily_runtime": {
+        "name": "Mindestlaufzeit pro Tag"
+      },
+      "max_daily_runtime": {
+        "name": "Maximale Laufzeit pro Tag"
+      }
+    },
+    "sensor": {
+      "excess_power": {
+        "name": "Überschussleistung"
+      },
+      "plan_confidence": {
+        "name": "Planungssicherheit"
+      },
+      "status": {
+        "name": "Status"
+      },
+      "appliance_power": {
+        "name": "Leistung"
+      },
+      "appliance_runtime_today": {
+        "name": "Laufzeit heute"
+      },
+      "appliance_energy_today": {
+        "name": "Energie heute"
+      },
+      "appliance_activations_today": {
+        "name": "Einschaltungen heute"
+      },
+      "appliance_status": {
+        "name": "Status"
+      }
+    },
+    "binary_sensor": {
+      "excess_available": {
+        "name": "Überschuss verfügbar"
+      },
+      "appliance_active": {
+        "name": "Aktiv"
+      }
+    },
+    "select": {
+      "battery_strategy": {
+        "name": "Akku-Strategie",
+        "state": {
+          "battery_first": "Akku zuerst",
+          "appliance_first": "Geräte zuerst",
+          "balanced": "Ausgewogen"
+        }
+      },
+      "plan_influence": {
+        "name": "Einfluss des Plans",
+        "state": {
+          "none": "Kein Einfluss",
+          "light": "Leicht",
+          "plan_follows": "Plan folgen"
+        }
+      }
+    }
+  },
+  "selector": {
+    "enable_condition_mode": {
+      "options": {
+        "start_only": "Nur vor dem Start",
+        "while_running": "Vor dem Start und während des Betriebs"
+      }
+    },
+    "inverter_type": {
+      "options": {
+        "standard": "Standard",
+        "hybrid": "Hybrid (mit Akku)"
+      }
+    },
+    "tariff_provider": {
+      "options": {
+        "none": "Keiner",
+        "generic": "Allgemein (Sensor)",
+        "tibber": "Tibber",
+        "awattar": "aWATTar",
+        "nordpool": "Nordpool",
+        "octopus": "Octopus Energy"
+      }
+    },
+    "forecast_provider": {
+      "options": {
+        "none": "Keiner",
+        "solcast": "Solcast",
+        "forecast_solar": "Forecast.Solar",
+        "generic": "Allgemein (Sensor)"
+      }
+    },
+    "battery_strategy": {
+      "options": {
+        "battery_first": "Akku zuerst",
+        "appliance_first": "Geräte zuerst",
+        "balanced": "Ausgewogen"
+      }
+    },
+    "plan_influence": {
+      "options": {
+        "none": "Kein Einfluss (rein reaktiv)",
+        "light": "Leicht (niedrigere Schwellen)",
+        "plan_follows": "Plan folgen (zeitplangesteuert)"
+      }
+    },
+    "controller_interval": {
+      "options": {
+        "15": "15 Sekunden",
+        "30": "30 Sekunden",
+        "60": "60 Sekunden"
+      }
+    },
+    "planner_interval": {
+      "options": {
+        "900": "15 Minuten",
+        "1800": "30 Minuten"
+      }
+    },
+    "phases": {
+      "options": {
+        "1": "1 Phase",
+        "2": "2 Phasen",
+        "3": "3 Phasen"
       }
     }
   },
@@ -172,7 +791,37 @@
       "shed_insufficient_excess": "abgeschaltet: zu wenig Überschuss (Priorität {priority})",
       "battery_soc_protection": "Akkuschutz: Ladestand {soc} % < {min_soc} %",
       "max_daily_activations": "maximale Anzahl Einschaltungen pro Tag erreicht ({count}/{max_count})",
-      "insufficient_excess": "zu wenig Überschuss ({available} W < {needed} W benötigt)"
+      "insufficient_excess": "zu wenig Überschuss ({available} W < {needed} W benötigt)",
+      "no_state_data": "keine Zustandsdaten verfügbar",
+      "on_only_staying_on": "Nur-Einschalten-Gerät – bleibt an",
+      "excess_unavailable_holding": "Überschuss nicht verfügbar – Zustand wird gehalten",
+      "staying_on": "bleibt an ({power} W Verbrauch) – Abschaltung bei {shed_at} W (aktuell: {budget} W)",
+      "staying_on_shed_imminent": "bleibt an ({power} W Verbrauch) – Abschaltung bei {shed_at} W (aktuell: {budget} W) (Abschaltung steht bevor)",
+      "staying_on_dynamic": "bleibt an mit {current} A ({power} W Verbrauch) – Abschaltung bei {shed_at} W (aktuell: {budget} W)",
+      "staying_on_dynamic_shed_imminent": "bleibt an mit {current} A ({power} W Verbrauch) – Abschaltung bei {shed_at} W (aktuell: {budget} W) (Abschaltung steht bevor)",
+      "dynamic_current_adjustment": "dynamischer Strom angepasst: {current} A ({available} W verfügbar)",
+      "insufficient_excess_min_current": "zu wenig Überschuss für den Mindeststrom ({available} W < {needed} W benötigt [{min_current} A × {voltage} V × {phases} + {buffer} W Puffer])",
+      "shed_reduced_current": "abgeregelt: Strom auf {current} A reduziert ({power} W)",
+      "current_increase_waiting": "Stromerhöhung wartet auf das Aktualisierungsintervall",
+      "current_increase_too_small": "Stromerhöhung kleiner als die Mindeständerung",
+      "runtime_demand_unknown": "laufender Zyklus wird fortgesetzt: Restlaufzeit unbekannt",
+      "runtime_demand_not_met": "bleibt an: benötigte Laufzeit noch nicht erreicht (noch {remaining})",
+      "min_runtime_not_met": "bleibt an: Mindestlaufzeit pro Tag noch nicht erreicht (noch {remaining})"
+    },
+    "status": {
+      "grace": "Anlaufphase – noch {seconds} s bis zur ersten Entscheidung",
+      "switch_deferred": "(Schalten verzögert – noch {duration} Sperrzeit)",
+      "battery_limited": "[Akku-Entladung auf {power} W begrenzt]",
+      "plan_wanted_window": "[laut Plan: {action} von {start} bis {end}]",
+      "plan_wanted": "[laut Plan: {action}]",
+      "overrides_plan": "[weicht vom Plan ab]",
+      "action_on": "EIN",
+      "action_off": "AUS",
+      "action_set_current": "STROM SETZEN",
+      "action_idle": "LEERLAUF",
+      "shutdown_pending": "Abschaltung läuft: warte auf Bestätigung des Geräts",
+      "paused": "Pausiert: automatische Steuerung ausgesetzt",
+      "disabled": "Deaktiviert: automatische Steuerung aus"
     }
   }
 }

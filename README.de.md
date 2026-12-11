@@ -50,7 +50,7 @@ Diese Integration ist Open Source, weil ich daran glaube, der Community, die Hom
 - **Umfangreiche Dashboard-Beispiele** — Erstelle dein eigenes Dashboard mit Mushroom, ApexCharts und anderen Community-Karten. [Vollständige YAML-Beispiele enthalten](docs/dashboard-examples.md).
 - **Eigenverbrauchs-Analyse** - Verfolgen von Einsparungen, Eigenverbrauchsquote, Energiestatistiken.
 - **Manuelle Steuerung** - Forcieren von Ein-/Ausschalten von Geräten über das Dashboard.
-- **Konfigurierbare Benachrichtigungen** - Individuelle Schalter für Geräteänderungen, tägliche Zusammenfassungen, Warnungen; Texte in der Sprache von Home Assistant (Deutsch, Englisch).
+- **Konfigurierbare Benachrichtigungen** - Individuelle Schalter für Geräteänderungen, tägliche Zusammenfassungen, Warnungen; Oberfläche, Entitätsnamen, Status und Meldungen in der Sprache von Home Assistant (Deutsch, Englisch).
 
 ## Voraussetzungen
 

@@ -12,8 +12,11 @@ See docs/stabilization.md.
 """
 from __future__ import annotations
 
+from collections.abc import Mapping
 from dataclasses import dataclass
 from datetime import datetime
+import logging
+import re
 
 from .const import Action
 from .models import (
@@ -26,6 +29,49 @@ from .models import (
 )
 
 HA_STATE_MAX_LENGTH = 255
+
+_LOGGER = logging.getLogger(__name__)
+_NUMBER_RE = re.compile(r"^[-+]?\d+\.\d+$")
+
+
+def _t(texts: Mapping[str, str] | None, key: str, default: str, **params: object) -> str:
+    """Render a status text in the HA language, falling back to English.
+
+    Kept free of Home Assistant imports (this module is pure Python); the
+    texts mapping comes from ``i18n.cached_texts``.
+    """
+    if texts:
+        template = texts.get(key)
+        if template is not None:
+            sep = texts.get("decimal_separator", ".")
+            values = {
+                k: (v.replace(".", sep) if sep != "." and isinstance(v, str) and _NUMBER_RE.match(v) else v)
+                for k, v in params.items()
+            }
+            try:
+                return template.format(**values)
+            except (KeyError, IndexError, ValueError):
+                _LOGGER.debug("Invalid status translation for %s: %r", key, template)
+    return default.format(**params)
+
+
+def _reason_text(decision: ControlDecision, texts: Mapping[str, str] | None) -> str:
+    """Return the decision reason, translated when a key and text exist."""
+    if not texts or not decision.reason_key:
+        return decision.reason
+    template = texts.get(f"reasons.{decision.reason_key}")
+    if template is None:
+        return decision.reason
+    sep = texts.get("decimal_separator", ".")
+    values = {
+        k: (v.replace(".", sep) if sep != "." and isinstance(v, str) and _NUMBER_RE.match(v) else v)
+        for k, v in (decision.reason_params or {}).items()
+    }
+    try:
+        return template.format(**values)
+    except (KeyError, IndexError, ValueError):
+        _LOGGER.debug("Invalid reason translation for %s: %r", decision.reason_key, template)
+        return decision.reason
 
 
 @dataclass(frozen=True)
@@ -88,6 +134,7 @@ def format_status(
     battery_action: BatteryDischargeAction,
     plan: Plan | None,
     now: datetime,
+    texts: Mapping[str, str] | None = None,
 ) -> FormattedStatus:
     """Compose the final state string and attributes for an appliance.
 
@@ -107,17 +154,17 @@ def format_status(
         decision, state, switch_interval, now
     )
     if switch_deferred:
-        suffixes.append(
-            f" (switch deferred - "
-            f"{format_duration(cooldown_remaining)} cooldown)"
-        )
+        suffixes.append(" " + _t(
+            texts, "status.switch_deferred", "(switch deferred - {duration} cooldown)",
+            duration=format_duration(cooldown_remaining),
+        ))
 
     # --- S3: battery discharge soft-limit suffix ---
     if _should_show_battery_limit(decision, config, battery_action):
-        suffixes.append(
-            f" [battery discharge limited to "
-            f"{battery_action.max_discharge_watts:.0f}W]"
-        )
+        suffixes.append(" " + _t(
+            texts, "status.battery_limited", "[battery discharge limited to {power}W]",
+            power=f"{battery_action.max_discharge_watts:.0f}",
+        ))
 
     # --- S4: plan deviation suffix ---
     plan_action: str | None = None
@@ -141,24 +188,29 @@ def format_status(
             plan_action = matched.action.value
             plan_window_start = matched.window.start if matched.window else None
             plan_window_end = matched.window.end if matched.window else None
-            plan_action_display = plan_action.upper().replace("_", " ")
+            plan_action_display = _t(
+                texts, f"status.action_{plan_action}", plan_action.upper().replace("_", " "),
+            )
             if matched.window:
                 start = matched.window.start.strftime("%H:%M")
                 end = matched.window.end.strftime("%H:%M")
-                suffixes.append(
-                    f" [plan wanted: {plan_action_display} "
-                    f"during {start}-{end}]"
-                )
+                suffixes.append(" " + _t(
+                    texts, "status.plan_wanted_window", "[plan wanted: {action} during {start}-{end}]",
+                    action=plan_action_display, start=start, end=end,
+                ))
             else:
-                suffixes.append(f" [plan wanted: {plan_action_display}]")
+                suffixes.append(" " + _t(
+                    texts, "status.plan_wanted", "[plan wanted: {action}]",
+                    action=plan_action_display,
+                ))
         elif matched is None:
-            suffixes.append(" [overrides plan]")
+            suffixes.append(" " + _t(texts, "status.overrides_plan", "[overrides plan]"))
         # If matched is not None and actions agree, emit no suffix and leave
         # plan_action / plan_window_* as None — the formatter disagrees with
         # the optimizer's overrides_plan flag in this case because there is
         # no functional deviation to surface.
 
-    text = _compose_with_truncation(decision.reason, suffixes)
+    text = _compose_with_truncation(_reason_text(decision, texts), suffixes)
 
     return FormattedStatus(
         text=text,

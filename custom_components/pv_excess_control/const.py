@@ -133,6 +133,21 @@ class ReasonKey(StrEnum):
     PREEMPTION_STARTED = "preemption_started"
     SHED_INSUFFICIENT_EXCESS = "shed_insufficient_excess"
     BATTERY_SOC_PROTECTION = "battery_soc_protection"
+    NO_STATE_DATA = "no_state_data"
+    ON_ONLY_STAYING_ON = "on_only_staying_on"
+    EXCESS_UNAVAILABLE_HOLDING = "excess_unavailable_holding"
+    STAYING_ON = "staying_on"
+    STAYING_ON_SHED_IMMINENT = "staying_on_shed_imminent"
+    STAYING_ON_DYNAMIC = "staying_on_dynamic"
+    STAYING_ON_DYNAMIC_SHED_IMMINENT = "staying_on_dynamic_shed_imminent"
+    DYNAMIC_CURRENT_ADJUSTMENT = "dynamic_current_adjustment"
+    INSUFFICIENT_EXCESS_MIN_CURRENT = "insufficient_excess_min_current"
+    SHED_REDUCED_CURRENT = "shed_reduced_current"
+    CURRENT_INCREASE_WAITING = "current_increase_waiting"
+    CURRENT_INCREASE_TOO_SMALL = "current_increase_too_small"
+    RUNTIME_DEMAND_UNKNOWN = "runtime_demand_unknown"
+    RUNTIME_DEMAND_NOT_MET = "runtime_demand_not_met"
+    MIN_RUNTIME_NOT_MET = "min_runtime_not_met"
 
 
 # Default notification settings (event -> enabled by default)
