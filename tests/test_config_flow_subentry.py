@@ -856,6 +856,59 @@ class TestReconfigure:
         assert updated_data[CONF_ON_ONLY] is True
 
     @pytest.mark.asyncio
+    async def test_reconfigure_basic_clears_actual_power_entity(self):
+        """Clearing optional actual_power_entity during reconfigure removes it."""
+        existing = {
+            CONF_APPLIANCE_NAME: "Heater",
+            CONF_APPLIANCE_ENTITY: "climate.heater",
+            CONF_APPLIANCE_PRIORITY: 20,
+            CONF_NOMINAL_POWER: 1000,
+            CONF_ACTUAL_POWER_ENTITY: "sensor.broken_power",
+            CONF_PHASES: 1,
+            CONF_DYNAMIC_CURRENT: False,
+            CONF_SWITCH_INTERVAL: DEFAULT_SWITCH_INTERVAL,
+            CONF_ON_ONLY: False,
+            CONF_ALLOW_GRID_SUPPLEMENT: False,
+            CONF_IS_BIG_CONSUMER: False,
+        }
+        flow = self._make_reconfigure_flow(existing)
+
+        await flow.async_step_reconfigure(user_input=None)
+
+        # Omit CONF_ACTUAL_POWER_ENTITY (how HA submits a cleared EntitySelector)
+        result = await flow.async_step_reconfigure_basic(
+            user_input={
+                CONF_APPLIANCE_NAME: "Heater",
+                CONF_APPLIANCE_ENTITY: "climate.heater",
+                CONF_APPLIANCE_PRIORITY: 20,
+                CONF_NOMINAL_POWER: 1050,
+                CONF_PHASES: "1",
+            }
+        )
+        assert result["step_id"] == "reconfigure_current"
+        assert CONF_ACTUAL_POWER_ENTITY not in flow._data
+
+        result = await flow.async_step_reconfigure_current(
+            user_input={CONF_DYNAMIC_CURRENT: False}
+        )
+        assert result["step_id"] == "reconfigure_constraints"
+
+        result = await flow.async_step_reconfigure_constraints(
+            user_input={
+                CONF_SWITCH_INTERVAL: DEFAULT_SWITCH_INTERVAL,
+                CONF_ON_ONLY: False,
+                CONF_ALLOW_GRID_SUPPLEMENT: False,
+                CONF_IS_BIG_CONSUMER: False,
+            }
+        )
+        assert result["type"] == "abort"
+        assert result["reason"] == "reconfigure_successful"
+        call_kwargs = flow.async_update_and_abort.call_args
+        updated_data = call_kwargs.kwargs.get("data") or call_kwargs[1].get("data", {})
+        assert CONF_ACTUAL_POWER_ENTITY not in updated_data
+        assert updated_data[CONF_NOMINAL_POWER] == 1050
+
+    @pytest.mark.asyncio
     async def test_reconfigure_current_validation(self):
         """Reconfigure current step validates the same as current step."""
         existing = {
