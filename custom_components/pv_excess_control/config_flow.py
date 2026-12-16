@@ -1768,6 +1768,9 @@ class ApplianceSubentryFlowHandler(_SubentryBase):  # type: ignore[misc]
                     user_input.get(CONF_APPLIANCE_PRIORITY, 500)
                 )
                 self._data.update(user_input)
+                # Clean optional basic keys cleared by the user
+                if CONF_ACTUAL_POWER_ENTITY not in user_input:
+                    self._data.pop(CONF_ACTUAL_POWER_ENTITY, None)
                 return await self.async_step_reconfigure_current()
 
         form_defaults = {**self._data, **(user_input or {})}
